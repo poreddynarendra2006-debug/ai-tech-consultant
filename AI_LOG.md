@@ -18,6 +18,6 @@
 
 **Why it was wrong:** `task2-inbox-agent/data/emails.json`, the 50-email test set and a required deliverable, also lives in a `data/` folder. It had silently never been committed. A reviewer cloning the repo would have had no dataset, and the Task 2 eval and tests would have failed.
 
-**How I caught it:** after relabelling two emails, the git diff showed code changes but no change to `emails.json`. **Fix:** ignore only `**/data/*.sqlite*` and `**/data/*.log` (commit 415db60).
+**How I caught it:** after relabelling two emails, the git diff showed code changes but no change to `emails.json`. **Fix:** ignore only `**/data/*.sqlite*` and `**/data/*.log` (commit 7fa2847).
 
 **Lesson:** "verified" has to check what *should* be there, not only what shouldn't. In the same review I found a test that wrote fake "zebra/penguin" questions into the real eval file on every run. The tests now use a temporary file.
