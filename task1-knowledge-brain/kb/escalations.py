@@ -80,8 +80,9 @@ def _save_expert_article(conn: sqlite3.Connection, article_id: int, escalation_i
     )
 
 
-def _append_to_eval_set(question: str, answer: str, path: Path = EVAL_FILE) -> None:
+def _append_to_eval_set(question: str, answer: str, path: Path | None = None) -> None:
     """Every question we failed on becomes a future test case."""
+    path = path or EVAL_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps({"question": question, "expert_answer": answer, "added_at": now()}) + "\n")

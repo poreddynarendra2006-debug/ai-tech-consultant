@@ -28,6 +28,7 @@ def temp_db(tmp_path, monkeypatch):
     test_settings = dataclasses.replace(settings, db_path=tmp_path / "kb.sqlite")
     monkeypatch.setattr(kb.db, "settings", test_settings)
     monkeypatch.setattr(kb.retrieval.search, "_index", kb.retrieval.search._VectorIndex())
+    monkeypatch.setattr("kb.escalations.EVAL_FILE", tmp_path / "escalated_questions.jsonl")  # never touch the real eval set
     monkeypatch.setattr("kb.retrieval.embedder.embed_texts",
                         lambda texts: np.vstack([fake_vector(t) for t in texts]) if texts else np.zeros((0, 384), np.float32))
     monkeypatch.setattr("kb.retrieval.embedder.embed_query", fake_vector)

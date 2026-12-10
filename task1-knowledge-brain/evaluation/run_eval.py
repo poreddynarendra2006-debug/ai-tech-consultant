@@ -28,8 +28,24 @@ HERE = Path(__file__).parent
 FIELDS = ["task", "case_id", "type", "config", "expected", "actual", "quality", "latency_ms", "cost_usd", "passed", "failure_reason"]
 
 
+EXPERT_ID_START = 9_000_000_000  # expert answers are stored with ids from here (kb/escalations.py)
+
+
 def load_cases() -> list[dict]:
-    return json.loads((HERE / "kb_cases.json").read_text(encoding="utf-8"))
+    """Fixed cases plus every question a human expert answered (escalated_questions.jsonl): once an expert has
+    answered, the system must find that answer from then on."""
+    cases = json.loads((HERE / "kb_cases.json").read_text(encoding="utf-8"))
+    extra = HERE / "escalated_questions.jsonl"
+    if extra.exists():
+        for n, line in enumerate(extra.read_text(encoding="utf-8").splitlines(), 1):
+            if line.strip():
+                cases.append({"id": f"EXP-{n:03d}", "type": "expert", "question": json.loads(line)["question"],
+                              "expected_ids": [], "expert": True, "must_contain": []})
+    return cases
+
+
+def _expected(c: dict, ids) -> bool:
+    return any(a >= EXPERT_ID_START for a in ids) if c.get("expert") else bool(set(ids) & set(c["expected_ids"]))
 
 
 def eval_retrieval(cases: list[dict], k: int = 6) -> list[dict]:
@@ -40,11 +56,11 @@ def eval_retrieval(cases: list[dict], k: int = 6) -> list[dict]:
             hits = search(c["question"], k, mode)
             ms = int((time.perf_counter() - t) * 1000)
             ids = [h.article_id for h in hits]
-            if c["expected_ids"]:
-                rank = next((i + 1 for i, a in enumerate(ids) if a in c["expected_ids"]), None)
+            if c["expected_ids"] or c.get("expert"):
+                rank = next((i + 1 for i, a in enumerate(ids) if _expected(c, [a])), None)
                 passed = rank is not None
                 quality = round(1 / rank, 3) if rank else 0.0  # reciprocal rank
-                reason = "" if passed else f"expected {c['expected_ids']} not in top {k}"
+                reason = "" if passed else f"expected {c['expected_ids'] or 'expert answer'} not in top {k}"
             else:
                 best = hits[0].similarity if hits else 0.0
                 passed = best < settings.min_relevance  # the gate must stop the question before the model
@@ -70,10 +86,10 @@ async def eval_answers(cases: list[dict], models: list[str]) -> list[dict]:
                 continue
             cited = {s.article_id for s in r.sources}
             problems = []
-            if c["expected_ids"]:
+            if c["expected_ids"] or c.get("expert"):
                 if r.status == "insufficient_evidence":
                     problems.append("abstained on an answerable question")
-                if not cited & set(c["expected_ids"]):
+                if not _expected(c, cited):
                     problems.append("no correct citation")
                 missing = [w for w in c["must_contain"] if w.lower() not in r.answer.lower()]
                 if missing:

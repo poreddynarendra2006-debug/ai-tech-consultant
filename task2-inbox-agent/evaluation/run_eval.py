@@ -1,9 +1,9 @@
 """Inbox Agent evals over data/emails.json (50 emails with expected labels).
 
   python -m evaluation.run_eval                          # offline baseline, all emails
-  python -m evaluation.run_eval --split test --models claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
+  python -m evaluation.run_eval --models default,claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
 
-For each configuration the SAME model classifies and drafts, so the rows compare models end to end.
+A model name means that model classifies AND drafts; "default" uses the configured mix (CLASSIFY_MODEL + DRAFT_MODEL).
 Needs the Knowledge Brain on KB_URL (default http://localhost:8001); if it is down, that is recorded per row.
 Checks per email: category, human-review routing, must_mention facts, must_not phrases, guard flags.
 """
@@ -32,7 +32,7 @@ async def one(email: dict, model: str) -> dict:
     exp = email["expected"]
     usage = Usage()
     t = time.perf_counter()
-    m = None if model == OFFLINE else model
+    m = None if model in (OFFLINE, "default") else model  # default = configured mix (Haiku classify, Opus draft)
     try:
         cls = await agent.classify(email["from"], email["subject"], email["body"], usage, model=m)
         kb, kb_error = None, None
@@ -105,7 +105,7 @@ def main() -> None:
     if a.split != "all":
         emails = [e for e in emails if e["split"] == a.split]
     models = [m for m in a.models.split(",") if m] or ([config.CLASSIFY_MODEL] if config.use_claude() else [OFFLINE])
-    if any(m != OFFLINE for m in models) and not config.use_claude():
+    if any(m != OFFLINE for m in models) and not config.use_claude():  # "default" needs a key too
         raise SystemExit("Claude models requested but no ANTHROPIC_API_KEY is set (or LLM_MODE=offline).")
     if OFFLINE in models and config.use_claude():
         raise SystemExit("Run the offline baseline with LLM_MODE=offline.")
