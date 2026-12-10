@@ -2,7 +2,7 @@
 
   python run.py setup            create .venv and install dependencies
   python run.py ingest [--limit N]  crawl the help center into the Knowledge Brain (resumable)
-  python run.py                  start all three services (Knowledge 8001, Inbox 8002, Scope 8003)
+  python run.py                  start all three services + the Consultant Console front end on http://localhost:8000
   python run.py test             run every task's tests
   python run.py eval             run every task's evals (offline baseline unless an API key is set)
 """
@@ -25,6 +25,7 @@ SERVICES = [
     ("Inbox Agent", "task2-inbox-agent", "inbox.api:app", 8002),
     ("Scope Builder", "task3-meeting-to-scope", "scoping.api:app", 8003),
 ]
+PORTAL = ("Consultant Console", ".", "portal.server:app", 8000)  # one front end for all three (no logic of its own)
 
 
 def python() -> str:
@@ -75,17 +76,17 @@ def _up(port: int) -> bool:
 
 def start() -> int:
     procs = []
-    for name, folder, app, port in SERVICES:
+    for name, folder, app, port in SERVICES + [PORTAL]:
         if _up(port):
             print(f"{name}: already running on http://localhost:{port}")
             continue
         procs.append(subprocess.Popen([python(), "-m", "uvicorn", app, "--port", str(port)], cwd=ROOT / folder))
     deadline = time.time() + 180  # first start loads the embedding model
-    while time.time() < deadline and not all(_up(p) for *_, p in SERVICES):
+    while time.time() < deadline and not all(_up(p) for *_, p in SERVICES + [PORTAL]):
         time.sleep(1)
-    for name, _, _, port in SERVICES:
+    for name, _, _, port in SERVICES + [PORTAL]:
         print(f"{'OK ' if _up(port) else 'DOWN'} {name:16} http://localhost:{port}   (API docs: /docs)")
-    print("Press Ctrl+C to stop.")
+    print(f"\nOpen the Consultant Console: http://localhost:{PORTAL[3]}\nPress Ctrl+C to stop.")
     try:
         while all(p.poll() is None for p in procs):
             time.sleep(1)

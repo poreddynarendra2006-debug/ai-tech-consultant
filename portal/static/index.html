@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultant Console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233b6ef5%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2213%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3EAC%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg:#f4f6fb; --card:#fff; --ink:#151a2d; --ink2:#3b4256; --muted:#6b7389; --line:#e4e8f0; --soft:#f7f8fc;
+  --side:#11162a; --side2:#1b2240; --sidetext:#c6cbe0;
+  --kb:#3b6ef5; --kb-soft:#eaf0ff; --inbox:#13a06a; --inbox-soft:#e4f6ee; --scope:#e2761b; --scope-soft:#fdf0e3;
+  --ok:#13a06a; --ok-soft:#e4f6ee; --warn:#c27a06; --warn-soft:#fdf3df; --bad:#d23f3f; --bad-soft:#fdeaea;
+  --radius:14px; --shadow:0 1px 2px rgba(17,22,42,.05), 0 4px 16px rgba(17,22,42,.05);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; }
+body { font:14px/1.55 "Inter","Segoe UI",system-ui,-apple-system,sans-serif; color:var(--ink); background:var(--bg); display:flex; }
+a { color:var(--kb); text-decoration:none; } a:hover { text-decoration:underline; }
+button { font:inherit; cursor:pointer; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:7px 13px; transition:.15s; display:inline-flex; align-items:center; gap:6px; }
+button:hover { border-color:#c9cfdc; background:var(--soft); }
+button.primary { background:var(--accent,var(--kb)); border-color:var(--accent,var(--kb)); color:#fff; font-weight:600; }
+button.primary:hover { filter:brightness(1.07); }
+button.ghost { border-color:transparent; background:transparent; color:var(--muted); }
+button.danger { color:var(--bad); border-color:#f1c7c7; }
+button:disabled { opacity:.55; cursor:wait; }
+input, textarea, select { font:inherit; color:var(--ink); width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; outline:none; transition:.15s; }
+input:focus, textarea:focus, select:focus { border-color:var(--accent,var(--kb)); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent,var(--kb)) 18%, transparent); }
+textarea { resize:vertical; }
+pre { white-space:pre-wrap; font:inherit; margin:0; overflow-wrap:anywhere; }
+
+/* ---------- sidebar ---------- */
+aside { width:248px; flex:none; background:var(--side); color:var(--sidetext); display:flex; flex-direction:column; padding:18px 14px; }
+.brand { display:flex; gap:11px; align-items:center; padding:4px 8px 22px; }
+.logo { width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--kb),#8a5cf6 55%,var(--scope)); display:grid; place-items:center; color:#fff; font-weight:800; letter-spacing:.5px; }
+.brand b { color:#fff; font-size:15px; display:block; } .brand span { font-size:12px; color:#8d94b3; }
+nav a { display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; color:var(--sidetext); margin-bottom:3px; font-weight:500; }
+nav a:hover { background:var(--side2); text-decoration:none; color:#fff; }
+nav a.on { background:var(--side2); color:#fff; box-shadow:inset 3px 0 0 var(--navc,#fff); }
+nav svg { width:19px; height:19px; flex:none; }
+nav .dot { margin-left:auto; }
+.dot { width:8px; height:8px; border-radius:50%; background:#5c6480; display:inline-block; }
+.dot.up { background:#2bd38d; box-shadow:0 0 0 3px rgba(43,211,141,.18); } .dot.down { background:#f05a5a; }
+.side-foot { margin-top:auto; padding:12px; border-radius:12px; background:var(--side2); font-size:12.5px; }
+.side-foot b { color:#fff; }
+
+/* ---------- main ---------- */
+main { flex:1; min-width:0; display:flex; flex-direction:column; height:100vh; }
+.topbar { display:flex; align-items:center; gap:14px; padding:18px 28px 14px; }
+.topbar h1 { font-size:21px; margin:0; letter-spacing:-.2px; } .topbar p { margin:2px 0 0; color:var(--muted); font-size:13.5px; }
+.topbar .actions { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+#view { flex:1; overflow:auto; padding:4px 28px 28px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 20px; }
+.muted { color:var(--muted); } .small { font-size:12.5px; }
+h3 { font-size:15px; margin:0 0 10px; } h4 { font-size:13px; margin:16px 0 6px; color:var(--ink2); text-transform:uppercase; letter-spacing:.4px; }
+.pill { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:20px; background:#eef0f5; color:var(--ink2); white-space:nowrap; margin:0 4px 4px 0; }
+.pill.ok { background:var(--ok-soft); color:var(--ok); } .pill.warn { background:var(--warn-soft); color:var(--warn); } .pill.bad { background:var(--bad-soft); color:var(--bad); }
+.pill.kb { background:var(--kb-soft); color:var(--kb); } .pill.scope { background:var(--scope-soft); color:var(--scope); }
+.empty { text-align:center; color:var(--muted); padding:40px 20px; }
+.empty b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; }
+.seg { display:inline-flex; background:#e9ecf4; padding:3px; border-radius:11px; gap:2px; margin-bottom:16px; }
+.seg button { border:none; background:transparent; color:var(--muted); padding:6px 14px; border-radius:8px; font-weight:500; }
+.seg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.count { background:var(--bad); color:#fff; border-radius:9px; font-size:11px; padding:0 6px; font-weight:700; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; }
+th { text-align:left; font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.3px; padding:8px 10px; border-bottom:1px solid var(--line); }
+td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+tr:last-child td { border-bottom:none; }
+.spin { width:14px; height:14px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .7s linear infinite; display:inline-block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+#toasts { position:fixed; right:20px; bottom:20px; display:flex; flex-direction:column; gap:8px; z-index:50; }
+.toast { background:var(--ink); color:#fff; padding:11px 16px; border-radius:11px; box-shadow:0 8px 24px rgba(0,0,0,.2); max-width:380px; animation:pop .2s; }
+.toast.bad { background:var(--bad); }
+@keyframes pop { from { transform:translateY(8px); opacity:0; } }
+
+/* ---------- home ---------- */
+.hero { background:linear-gradient(120deg,#151b36,#24306a 60%,#3b2f6b); color:#fff; border-radius:18px; padding:26px 28px; display:flex; gap:24px; align-items:center; margin-bottom:20px; }
+.hero h2 { margin:0 0 6px; font-size:22px; } .hero p { margin:0; color:#c9cff0; max-width:640px; }
+.hero .mode { margin-left:auto; background:rgba(255,255,255,.1); border-radius:12px; padding:12px 16px; text-align:center; min-width:150px; }
+.hero .mode b { display:block; font-size:16px; }
+.modules { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px; }
+.module { border-top:4px solid var(--c); display:flex; flex-direction:column; gap:12px; }
+.module .head { display:flex; align-items:center; gap:10px; }
+.module .ico { width:38px; height:38px; border-radius:10px; background:var(--cs); color:var(--c); display:grid; place-items:center; }
+.module .ico svg { width:20px; height:20px; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.stat { background:var(--soft); border-radius:10px; padding:9px 10px; }
+.stat b { display:block; font-size:19px; letter-spacing:-.3px; } .stat span { font-size:11.5px; color:var(--muted); }
+.module button { margin-top:auto; align-self:flex-start; }
+.flow { display:flex; align-items:stretch; gap:10px; }
+.flow .node { flex:1; border-radius:12px; padding:14px; border:1px dashed var(--line); background:var(--soft); }
+.flow .node b { display:block; margin-bottom:3px; } .flow .arrow { display:grid; place-items:center; color:var(--muted); font-size:20px; }
+
+/* ---------- knowledge ---------- */
+.askbox { display:flex; gap:10px; }
+.askbox input { padding:13px 16px; font-size:15px; border-radius:12px; }
+.chips { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 18px; }
+.chip { border-radius:20px; padding:5px 12px; font-size:12.5px; background:#fff; color:var(--ink2); }
+.answer { margin-bottom:14px; animation:pop .2s; }
+.answer .q { font-weight:600; font-size:15px; margin-bottom:8px; }
+.answer .text { margin:10px 0; line-height:1.65; }
+sup.cite { background:var(--kb-soft); color:var(--kb); border-radius:5px; padding:0 4px; font-size:10.5px; font-weight:700; margin-left:1px; }
+.sources { border-top:1px solid var(--line); padding-top:10px; margin-top:10px; }
+.sources ol { margin:4px 0 0; padding-left:20px; } .sources li { margin:3px 0; }
+.shots { display:flex; gap:10px; overflow-x:auto; padding:6px 0; }
+.shots figure { margin:0; width:190px; flex:none; } .shots img { width:190px; height:110px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+.shots figcaption { font-size:11.5px; color:var(--muted); }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px; }
+.tile b { display:block; font-size:24px; letter-spacing:-.4px; } .tile span { color:var(--muted); font-size:12.5px; }
+.bar { height:7px; border-radius:6px; background:#e9ecf4; overflow:hidden; margin-top:8px; } .bar i { display:block; height:100%; background:var(--accent,var(--kb)); border-radius:6px; }
+
+/* ---------- inbox ---------- */
+.inbox { display:grid; grid-template-columns:320px 1fr 290px; gap:16px; height:100%; min-height:0; }
+.col { min-height:0; display:flex; flex-direction:column; }
+.list { padding:0; overflow:hidden; display:flex; flex-direction:column; min-height:0; flex:1; }
+.list .filters { padding:12px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
+.list .filters .seg { margin:0; } .list .filters .seg button { padding:4px 9px; font-size:12.5px; }
+.list .items { overflow:auto; flex:1; }
+.item { padding:11px 14px; border-bottom:1px solid var(--line); cursor:pointer; border-left:3px solid transparent; }
+.item:hover { background:var(--soft); } .item.sel { background:var(--inbox-soft); border-left-color:var(--inbox); }
+.item .s { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .item .f { font-size:12px; color:var(--muted); margin-bottom:4px; }
+.detail { overflow:auto; display:flex; flex-direction:column; gap:14px; min-height:0; }
+.mail { background:var(--soft); border-radius:10px; padding:12px 14px; margin-top:10px; overflow-wrap:anywhere; }
+.reasons { background:var(--warn-soft); border-radius:10px; padding:10px 14px; margin:10px 0; color:#7a4d02; }
+.flags { background:var(--bad-soft); border-radius:10px; padding:10px 14px; margin:10px 0; color:var(--bad); }
+.actions-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.side { overflow:auto; display:flex; flex-direction:column; gap:14px; }
+.auto-row { padding:9px 0; border-bottom:1px solid var(--line); } .auto-row:last-child { border:none; }
+.auto-row .top { display:flex; justify-content:space-between; align-items:center; }
+
+/* ---------- scope ---------- */
+.scope { display:grid; grid-template-columns:300px 1fr; gap:16px; }
+.proj { margin-bottom:12px; padding:14px 16px; }
+.meeting { display:flex; flex-direction:column; gap:6px; padding:10px 0; border-top:1px solid var(--line); }
+.meeting .t { font-weight:500; } .runs { display:flex; flex-wrap:wrap; gap:4px; }
+.runchip { font-size:11.5px; padding:2px 9px; border-radius:20px; background:#eef0f5; cursor:pointer; border:1px solid transparent; }
+.runchip.on { border-color:var(--scope); } .runchip.draft { background:var(--warn-soft); color:var(--warn); } .runchip.approved { background:var(--ok-soft); color:var(--ok); }
+.runhead { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.approve { display:flex; gap:8px; margin-top:12px; background:var(--soft); padding:10px; border-radius:11px; }
+.issues { background:var(--bad-soft); color:var(--bad); border-radius:10px; padding:10px 14px; margin-top:10px; }
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:18px 0 14px; }
+.tabs button { border:none; border-radius:0; background:none; padding:9px 14px; color:var(--muted); font-weight:500; border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tabs button.on { color:var(--ink); border-bottom-color:var(--scope); }
+.deliv { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+.deliv ul { margin:6px 0 0; padding-left:18px; }
+.md h1 { font-size:20px; } .md h2 { font-size:16px; margin-top:18px; } .md h3 { font-size:14px; } .md li { margin:2px 0; }
+.change { display:flex; gap:10px; padding:10px 12px; border-radius:10px; margin-bottom:8px; }
+.change .sym { font-weight:800; width:18px; text-align:center; }
+.change.add { background:var(--kb-soft); } .change.add .sym { color:var(--kb); }
+.change.rem { background:var(--bad-soft); } .change.rem .sym { color:var(--bad); }
+.change.mod { background:var(--warn-soft); } .change.mod .sym { color:var(--warn); }
+.working { display:flex; gap:10px; align-items:center; }
+.agents { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.agents span { font-size:12px; padding:3px 10px; border-radius:20px; background:#eef0f5; color:var(--muted); }
+.agents span.on { background:var(--scope-soft); color:var(--scope); font-weight:600; }
+.modal { position:fixed; inset:0; background:rgba(17,22,42,.45); display:grid; place-items:center; z-index:40; }
+.modal .card { width:min(640px,92vw); max-height:90vh; overflow:auto; }
+.field { margin-bottom:10px; } .field label { display:block; font-size:12.5px; font-weight:600; color:var(--ink2); margin-bottom:4px; }
+
+@media (max-width:1200px) { .inbox { grid-template-columns:280px 1fr; } .inbox .side { display:none; } .modules { grid-template-columns:1fr; } .tiles { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">AC</div><div><b>Consultant Console</b><span>Brilliant Directories agency</span></div></div>
+  <nav>
+    <a href="#home" data-page="home" style="--navc:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#knowledge" data-page="knowledge" style="--navc:var(--kb)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6M9 12h5"/></svg>Knowledge Brain<span class="dot" id="dot-kb"></span></a>
+    <a href="#inbox" data-page="inbox" style="--navc:var(--inbox)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>Inbox Agent<span class="dot" id="dot-inbox"></span></a>
+    <a href="#scope" data-page="scope" style="--navc:var(--scope)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M9 11h6M9 15h4"/></svg>Scope Builder<span class="dot" id="dot-scope"></span></a>
+  </nav>
+  <div class="side-foot" id="modeBox">Checking services…</div>
+</aside>
+<main>
+  <div class="topbar"><div><h1 id="title"></h1><p id="subtitle"></p></div><div class="actions" id="actions"></div></div>
+  <section id="view"></section>
+</main>
+<div id="toasts"></div>
+
+<script>
+/* ================= helpers ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (n) => (n ?? 0).toLocaleString("en-IN");
+const money = (n) => "$" + (n || 0).toFixed(4);
+async function api(service, path, opts = {}) {
+  const r = await fetch(`/api/${service}${path}`, {headers: {"Content-Type": "application/json"}, ...opts,
+    body: opts.body && typeof opts.body !== "string" ? JSON.stringify(opts.body) : opts.body});
+  const type = r.headers.get("content-type") || "";
+  const body = type.includes("json") ? await r.json().catch(() => ({})) : await r.text();
+  if (!r.ok) throw new Error((body && body.detail) || body || r.statusText);
+  return body;
+}
+function toast(msg, bad = false) {
+  const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.textContent = msg;
+  $("#toasts").append(t); setTimeout(() => t.remove(), 4200);
+}
+async function busy(btn, label, fn) {
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${label}`;
+  try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.innerHTML = old; }
+}
+function setHead(title, subtitle, accent, actions = "") {
+  $("#title").textContent = title; $("#subtitle").textContent = subtitle;
+  document.documentElement.style.setProperty("--accent", accent); $("#actions").innerHTML = actions;
+}
+const empty = (title, text) => `<div class="empty"><b>${title}</b>${text}</div>`;
+const STATUS = {answered: ["Answered", "ok"], partial: ["Partly answered", "warn"], insufficient_evidence: ["Not in knowledge base", "bad"]};
+
+/* ================= service status ================= */
+let health = {};
+async function refreshHealth() {
+  try { health = await (await fetch("/api/status")).json(); } catch (_) { health = {}; }
+  for (const s of ["kb", "inbox", "scope"]) $("#dot-" + s).className = "dot " + (health[s]?.up ? "up" : "down");
+  const llm = health.kb?.llm || health.inbox?.llm || health.scope?.llm;
+  const up = ["kb", "inbox", "scope"].filter((s) => health[s]?.up).length;
+  $("#modeBox").innerHTML = `<div><b>${up}/3</b> services running</div>
+    <div style="margin-top:4px">AI: <b>${llm === "claude" ? "Claude" : "Offline rules"}</b></div>
+    ${llm === "claude" ? "" : '<div class="small" style="margin-top:4px;color:#8d94b3">Add ANTHROPIC_API_KEY to .env for Claude</div>'}`;
+}
+
+/* ================= router ================= */
+const pages = {home, knowledge, inbox, scope};
+function route() {
+  const page = (location.hash || "#home").slice(1).split("/")[0];
+  $$("nav a").forEach((a) => a.classList.toggle("on", a.dataset.page === page));
+  (pages[page] || home)();
+}
+window.addEventListener("hashchange", route);
+
+/* ================= HOME ================= */
+const ICON = {
+  kb: $('nav a[data-page="knowledge"] svg').outerHTML, inbox: $('nav a[data-page="inbox"] svg').outerHTML,
+  scope: $('nav a[data-page="scope"] svg').outerHTML,
+};
+async function home() {
+  setHead("Overview", "Three AI helpers for a web agency. Claude does the groundwork, people make the decisions.", "var(--kb)");
+  const v = $("#view");
+  v.innerHTML = `<div class="hero"><div><h2>Good to see you 👋</h2>
+      <p>The <b>Knowledge Brain</b> knows the whole Brilliant Directories help center. The <b>Inbox Agent</b> and the
+      <b>Scope Builder</b> ask it for product facts, so every reply and every proposal is grounded in the real documentation.</p></div>
+      <div class="mode" id="heroMode"><span class="small">AI engine</span><b>…</b></div></div>
+    <div class="modules" id="mods"></div>
+    <div class="card"><h3>How the pieces work together</h3>
+      <div class="flow">
+        <div class="node"><b style="color:var(--inbox)">Customer email arrives</b><span class="muted small">Inbox Agent sorts it and asks the Brain for the facts</span></div>
+        <div class="arrow">→</div>
+        <div class="node" style="border-color:var(--kb);background:var(--kb-soft)"><b style="color:var(--kb)">Knowledge Brain</b><span class="muted small">Answers with links, or says "I don't know" and asks an expert</span></div>
+        <div class="arrow">←</div>
+        <div class="node"><b style="color:var(--scope)">Client meeting</b><span class="muted small">Scope Builder checks which features already exist before estimating</span></div>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">Nothing reaches a customer or client without a person: drafts are approved, and proposals are signed off.</p></div>`;
+  await refreshHealth();
+  $("#heroMode").innerHTML = `<span class="small">AI engine</span><b>${(health.kb?.llm || health.inbox?.llm) === "claude" ? "Claude" : "Offline rules"}</b>`;
+  const [kbs, emails, projects] = await Promise.all([
+    api("kb", "/ingestion/status").catch(() => null), api("inbox", "/emails").catch(() => null), api("scope", "/projects").catch(() => null)]);
+  const waiting = emails ? emails.filter((e) => e.status === "drafted").length : 0;
+  const runs = projects ? projects.flatMap((p) => p.runs) : [];
+  const card = (key, name, c, cs, hash, stats, text) => `<div class="card module" style="--c:var(${c});--cs:var(${cs})">
+    <div class="head"><div class="ico">${ICON[key]}</div><div><b>${name}</b><div class="small muted">
+      <span class="dot ${health[key]?.up ? "up" : "down"}"></span> ${health[key]?.up ? "Running" : "Not running"}</div></div></div>
+    <div class="muted small">${text}</div>
+    <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+    <button onclick="location.hash='${hash}'">Open ${name} →</button></div>`;
+  $("#mods").innerHTML =
+    card("kb", "Knowledge Brain", "--kb", "--kb-soft", "#knowledge", kbs ? [[fmt(kbs.articles.active), "articles"], [fmt(kbs.chunks), "searchable pieces"],
+      [fmt(kbs.images.total), "screenshots"]] : [["–", "articles"], ["–", "pieces"], ["–", "screenshots"]],
+      "Ask any product question. Answers come with sources.") +
+    card("inbox", "Inbox Agent", "--inbox", "--inbox-soft", "#inbox", emails ? [[emails.length, "emails"], [waiting, "awaiting review"],
+      [emails.filter((e) => e.status === "sent").length, "sent"]] : [["–", "emails"], ["–", "awaiting"], ["–", "sent"]],
+      "AI drafts replies. You approve, edit or reject.") +
+    card("scope", "Scope Builder", "--scope", "--scope-soft", "#scope", projects ? [[projects.length, "projects"], [runs.length, "agent runs"],
+      [runs.filter((r) => r.status === "approved").length, "approved"]] : [["–", "projects"], ["–", "runs"], ["–", "approved"]],
+      "Meeting transcript in, scope + estimate + proposal out.");
+}
+
+/* ================= KNOWLEDGE ================= */
+let kbTab = "ask";
+const kbHistory = [];
+async function knowledge() {
+  setHead("Knowledge Brain", "Answers from the Brilliant Directories help center, always with sources.", "var(--kb)");
+  const tasks = await api("kb", "/escalations?status=open").catch(() => []);
+  $("#view").innerHTML = `<div class="seg">
+      <button data-t="ask">Ask a question</button>
+      <button data-t="tasks">Expert tasks ${tasks.length ? `<span class="count">${tasks.length}</span>` : ""}</button>
+      <button data-t="status">Knowledge status</button></div><div id="kbBody"></div>`;
+  $$(".seg button").forEach((b) => { b.classList.toggle("on", b.dataset.t === kbTab); b.onclick = () => { kbTab = b.dataset.t; knowledge(); }; });
+  ({ask: kbAsk, tasks: kbTasks, status: kbStatus})[kbTab]();
+}
+function citeify(text) { return esc(text).replace(/\[(\d+)\]/g, '<sup class="cite">$1</sup>').replace(/\n/g, "<br>"); }
+function answerCard(q, d) {
+  if (!d) return `<div class="card answer"><div class="q">${esc(q)}</div><div class="working muted"><span class="spin"></span> Searching 10,000+ pieces of the help center…</div></div>`;
+  if (d.error) return `<div class="card answer"><div class="q">${esc(q)}</div><span class="pill bad">Service unavailable</span>
+    <div class="text">The knowledge service could not answer right now (${esc(d.error)}). No answer was guessed.</div></div>`;
+  const [label, cls] = STATUS[d.status] || [d.status, ""];
+  const src = d.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank">${esc(s.title)}</a>${s.heading ? ` <span class="muted">› ${esc(s.heading)}</span>` : ""} <span class="small muted">· match ${Math.round(s.relevance * 100)}%</span></li>`).join("");
+  const shots = (d.images || []).map((i) => `<figure><a href="${esc(i.url)}" target="_blank"><img src="${esc(i.url)}" loading="lazy" alt=""></a><figcaption>${esc((i.description || "").slice(0, 110))}</figcaption></figure>`).join("");
+  return `<div class="card answer"><div class="q">${esc(q)}</div>
+    <span class="pill ${cls}">${label}</span>${d.escalation_id ? `<span class="pill warn">Sent to an expert · task #${d.escalation_id}</span>` : ""}
+    <div class="text">${citeify(d.answer)}</div>
+    ${shots ? `<div class="shots">${shots}</div>` : ""}
+    ${src ? `<div class="sources"><b class="small">Sources</b><ol>${src}</ol></div>` : ""}
+    <div class="small muted" style="margin-top:8px">${d.latency_ms} ms · ${esc(d.usage.model || "no model call needed")} · ${money(d.usage.cost_usd)}</div></div>`;
+}
+function kbAsk() {
+  const examples = ["How do I add Google Analytics to my site?", "Is Razorpay supported as a payment gateway?",
+    "How do I change the default search radius?", "Can I import 301 redirects from a CSV?", "How do I bake chocolate cookies?"];
+  $("#kbBody").innerHTML = `<form class="askbox" id="askForm"><input id="q" placeholder="Ask anything about Brilliant Directories…" autocomplete="off" autofocus>
+      <button class="primary" id="askBtn">Ask</button></form>
+    <div class="chips">${examples.map((e) => `<button class="chip" type="button">${esc(e)}</button>`).join("")}</div>
+    <div id="answers">${kbHistory.length ? kbHistory.map(([q, d]) => answerCard(q, d)).join("") :
+      empty("Ask your first question", "Try one of the examples above. The last one shows how it says \"I don't know\".")}</div>`;
+  $$(".chip").forEach((c) => c.onclick = () => { $("#q").value = c.textContent; $("#askForm").requestSubmit(); });
+  $("#askForm").onsubmit = async (e) => {
+    e.preventDefault(); const q = $("#q").value.trim(); if (q.length < 3) return;
+    const entry = [q, null]; kbHistory.unshift(entry); $("#q").value = ""; kbAsk();
+    try { entry[1] = await api("kb", "/query", {method: "POST", body: {question: q}}); }
+    catch (err) { entry[1] = {error: err.message}; }
+    if (location.hash.startsWith("#knowledge") && kbTab === "ask") kbAsk();
+  };
+}
+async function kbTasks() {
+  const tasks = await api("kb", "/escalations").catch((e) => { toast(e.message, true); return []; });
+  $("#kbBody").innerHTML = tasks.length ? tasks.map((t) => `<div class="card" style="margin-bottom:12px">
+      <div style="display:flex;gap:8px;align-items:center"><b>#${t.id}</b> <span style="font-weight:600">${esc(t.question)}</span>
+        <span style="margin-left:auto" class="pill ${t.status === "resolved" ? "ok" : "warn"}">${t.status === "resolved" ? "Answered by expert" : "Waiting for expert"}</span></div>
+      <div class="small muted">${esc(t.reason)} · ${esc((t.created_at || "").replace("T", " ").slice(0, 16))}</div>
+      ${t.status === "resolved" ? `<div class="mail">${esc(t.answer)}<div class="small muted" style="margin-top:6px">— ${esc(t.expert)}, now part of the knowledge base</div></div>` :
+      `<form class="resolve" data-id="${t.id}" style="margin-top:10px"><textarea rows="3" placeholder="Write the correct answer. It becomes searchable immediately." required></textarea>
+        <div class="actions-row"><input placeholder="Your name" required style="max-width:220px"><button class="primary">Save answer</button></div></form>`}
+    </div>`).join("") : empty("No expert tasks", "Questions the help center can't answer will appear here.");
+  $$("form.resolve").forEach((f) => f.onsubmit = (e) => { e.preventDefault();
+    busy($("button", f), "Saving…", async () => { await api("kb", `/escalations/${f.dataset.id}/resolve`, {method: "POST",
+      body: {answer: $("textarea", f).value, expert: $("input", f).value}}); toast("Saved. The answer is now in the knowledge base."); knowledge(); }); });
+}
+async function kbStatus() {
+  const s = await api("kb", "/ingestion/status").catch((e) => { toast(e.message, true); return null; });
+  if (!s) { $("#kbBody").innerHTML = empty("Knowledge Brain is not running", "Start everything with: python run.py"); return; }
+  const r = s.last_run || {}; const pct = s.images.total ? Math.round(100 * s.images.described / s.images.total) : 0;
+  $("#kbBody").innerHTML = `<div class="tiles">
+      <div class="card tile"><b>${fmt(s.articles.active)}</b><span>help articles</span></div>
+      <div class="card tile"><b>${fmt(s.chunks)}</b><span>searchable pieces</span></div>
+      <div class="card tile"><b>${fmt(s.images.described)} / ${fmt(s.images.total)}</b><span>screenshots read by Claude</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="card tile"><b>${fmt(s.articles.removed)}</b><span>removed articles</span></div></div>
+    <div class="card"><div style="display:flex;align-items:center"><h3 style="margin:0">Last update</h3>
+      <button style="margin-left:auto" id="sync">Check for changes now</button></div>
+      <table style="margin-top:10px"><tr><th>Type</th><th>Status</th><th>Finished</th><th>Added</th><th>Updated</th><th>Unchanged</th><th>Removed</th><th>Failed</th></tr>
+      <tr><td>${esc(r.kind)}</td><td><span class="pill ${r.status === "finished" ? "ok" : "warn"}">${esc(r.status)}</span></td><td>${esc((r.finished_at || r.started_at || "").replace("T", " ").slice(0, 16))}</td>
+      <td>${r.added ?? 0}</td><td>${r.updated ?? 0}</td><td>${r.unchanged ?? 0}</td><td>${r.removed ?? 0}</td><td>${r.failed ?? 0}</td></tr></table>
+      <p class="small muted" style="margin:10px 0 0">A daily update runs automatically: it compares the help center's page dates and downloads only new or changed pages.</p></div>`;
+  $("#sync").onclick = (e) => busy(e.currentTarget, "Starting…", async () => {
+    await api("kb", "/ingestion/run", {method: "POST", body: {}}); toast("Update started. It only fetches changed pages."); });
+}
+
+/* ================= INBOX ================= */
+let selEmail = null, inboxFilter = "all", inboxSearch = "";
+const CAT = {how_to: "How-to", troubleshooting: "Troubleshooting", project_request: "Project request", refund_cancellation: "Refund / cancel",
+  complaint: "Complaint", quote_request: "Quote request", follow_up: "Follow-up", other: "Other"};
+const riskPill = (r) => r ? `<span class="pill ${r === "high" ? "bad" : r === "medium" ? "warn" : "ok"}">${r} risk</span>` : "";
+async function inbox() {
+  setHead("Inbox Agent", "Claude drafts every reply from the knowledge base. You stay in charge of what gets sent.", "var(--inbox)",
+    `<button id="load">Load 50 sample emails</button><button id="all">Draft all new</button><button class="primary" id="learn">Learn from my edits</button>`);
+  $("#view").innerHTML = `<div class="inbox">
+    <div class="col"><div class="card list"><div class="filters">
+      <input id="search" placeholder="Search emails…" value="${esc(inboxSearch)}">
+      <div class="seg">${[["all", "All"], ["review", "To review"], ["new", "New"], ["done", "Done"]].map(([k, l]) => `<button data-f="${k}" class="${inboxFilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    </div><div class="items" id="items"></div></div></div>
+    <div class="col detail" id="detail">${empty("Select an email", "Pick an email on the left to see the AI's analysis and draft.")}</div>
+    <div class="col side" id="side"></div></div>`;
+  $("#load").onclick = (e) => busy(e.currentTarget, "Loading…", async () => { const r = await api("inbox", "/emails/load-dataset", {method: "POST"}); toast(`Loaded ${r.loaded ?? "the"} sample emails`); renderList(); });
+  $("#all").onclick = (e) => { const btn = e.currentTarget; busy(btn, "Drafting…", async () => {
+    const todo = (await api("inbox", "/emails")).filter((m) => m.status === "new");
+    for (const [i, m] of todo.entries()) { btn.innerHTML = `<span class="spin"></span>Drafting ${i + 1}/${todo.length}`;
+      try { await api("inbox", `/emails/${m.id}/process`, {method: "POST"}); } catch (_) {} if (i % 5 === 4) renderList(); }
+    toast(todo.length ? `Drafted ${todo.length} emails` : "No new emails to draft"); renderList(); }); };
+  $("#learn").onclick = (e) => busy(e.currentTarget, "Learning…", async () => {
+    const r = await api("inbox", "/prompts/learn", {method: "POST"});
+    toast(`New prompt version ${r.version} created. Review and activate it on the right.`); renderSide(); });
+  $("#search").oninput = (e) => { inboxSearch = e.target.value; renderList(); };
+  $$("[data-f]").forEach((b) => b.onclick = () => { inboxFilter = b.dataset.f; $$("[data-f]").forEach((x) => x.classList.toggle("on", x === b)); renderList(); });
+  renderList(); renderSide(); if (selEmail) showEmail(selEmail);
+}
+async function renderList() {
+  const emails = await api("inbox", "/emails").catch((e) => { toast(e.message, true); return []; });
+  const q = inboxSearch.toLowerCase();
+  const shown = emails.filter((m) => (inboxFilter === "all" || (inboxFilter === "review" && m.status === "drafted") ||
+    (inboxFilter === "new" && m.status === "new") || (inboxFilter === "done" && !["new", "drafted"].includes(m.status))) &&
+    (!q || (m.subject + m.sender + m.body).toLowerCase().includes(q)));
+  const el = $("#items"); if (!el) return;
+  el.innerHTML = shown.length ? shown.map((m) => `<div class="item ${m.id === selEmail ? "sel" : ""}" data-id="${m.id}">
+      <div class="f">${esc(m.sender)}</div><div class="s">${esc(m.subject)}</div>
+      <div style="margin-top:5px">${m.category ? `<span class="pill">${CAT[m.category] || m.category}</span>` : ""}${m.status === "new" ? '<span class="pill kb">new</span>' : ""}
+        ${m.status === "drafted" ? (m.needs_human ? '<span class="pill warn">needs you</span>' : '<span class="pill ok">ready</span>') : ""}
+        ${m.status === "sent" ? '<span class="pill ok">sent</span>' : ""}${m.status === "escalated" ? '<span class="pill bad">expert</span>' : ""}${m.status === "rejected" ? '<span class="pill">rejected</span>' : ""}</div>
+    </div>`).join("") : empty(emails.length ? "Nothing here" : "Inbox is empty", emails.length ? "Try another filter." : 'Click "Load 50 sample emails" above.');
+  $$(".item", el).forEach((it) => it.onclick = () => { selEmail = it.dataset.id; $$(".item").forEach((x) => x.classList.toggle("sel", x === it)); showEmail(selEmail); });
+}
+async function showEmail(id) {
+  const m = (await api("inbox", "/emails")).find((x) => x.id === id); if (!m || !$("#detail")) return;
+  let d = null; try { d = await api("inbox", `/emails/${id}/draft`); } catch (_) {}
+  const mail = `<div class="card"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h3 style="margin:0">${esc(m.subject)}</h3>
+      <div class="small muted">From ${esc(m.sender)} · ${esc(m.id)}</div></div></div><pre class="mail">${esc(m.body)}</pre></div>`;
+  if (!d) {
+    $("#detail").innerHTML = mail + `<div class="card"><p class="muted" style="margin-top:0">No draft yet. The agent will sort the email, ask the Knowledge Brain and write a reply.</p>
+      <button class="primary" id="go">Draft a reply</button></div>`;
+    $("#go").onclick = (e) => busy(e.currentTarget, "Drafting…", async () => { await api("inbox", `/emails/${id}/process`, {method: "POST"}); renderList(); showEmail(id); });
+    return;
+  }
+  const done = d.review;
+  const sources = d.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank">${esc(s.title)}</a></li>`).join("");
+  $("#detail").innerHTML = mail + `<div class="card"><h3>What the AI understood</h3>
+      <div><span class="pill">${CAT[d.category] || d.category}</span>${riskPill(d.risk)}${d.urgency === "urgent" ? '<span class="pill bad">urgent</span>' : ""}
+        ${d.needs_human ? '<span class="pill warn">needs your review</span>' : '<span class="pill ok">safe to send</span>'}</div>
+      <p style="margin:10px 0 0">${esc(d.summary)}</p>
+      ${d.human_reasons.length ? `<div class="reasons"><b>Why a person must check:</b> ${d.human_reasons.map(esc).join(" · ")}</div>` : ""}
+      ${d.guard_flags.length ? `<div class="flags"><b>Safety check flagged:</b> ${d.guard_flags.map(esc).join(" · ")}</div>` : ""}
+      <div class="small" style="margin-top:8px"><b>Knowledge Brain:</b> ${esc((STATUS[d.kb_status] || [d.kb_status || "not asked"])[0])}${sources ? `<ul style="margin:4px 0 0">${sources}</ul>` : ""}</div>
+      <div class="small muted" style="margin-top:8px">Prompt ${esc(d.prompt_version)} · ${esc(d.models.join(", ") || "offline rules")} · ${money(d.cost_usd)} · ${d.latency_ms} ms</div></div>
+    <div class="card"><h3>${done ? "Outcome" : "Draft reply"}</h3>
+      ${done ? `<span class="pill ${done.action === "expert" ? "warn" : "ok"}">${esc(done.action.replace("_", " "))}</span><span class="small muted">by ${esc(done.reviewer)} · ${done.unchanged ? "sent unchanged" : "edited " + Math.round((done.edit_ratio || 0) * 100) + "%"}</span>
+        <pre class="mail">${esc(done.final_text || "(handed to an expert)")}</pre>
+        ${done.action === "auto_sent" ? `<div class="actions-row"><input id="flagWhy" placeholder="What was wrong with this auto-reply?"><button class="danger" id="flag">Flag</button></div>` : ""}` :
+      `<textarea id="text" rows="11">${esc(d.reply)}</textarea>
+       <input id="why" placeholder="Why did you change it? (optional, helps the agent learn)" style="margin-top:8px">
+       <div class="actions-row"><button class="primary" data-a="approve">✓ Approve &amp; send</button><button data-a="edit">Send my edit</button>
+         <button data-a="reject">Reject &amp; send mine</button><button class="danger" data-a="expert">Needs expert</button></div>`}</div>`;
+  $$("[data-a]").forEach((b) => b.onclick = () => busy(b, "Saving…", async () => {
+    await api("inbox", `/drafts/${d.id}/review`, {method: "POST", body: {action: b.dataset.a, final_text: $("#text").value, reason: $("#why").value || null, reviewer: "consultant"}});
+    toast({approve: "Approved and sent", edit: "Your edit was sent", reject: "Rejected, your reply was sent", expert: "Handed to an expert"}[b.dataset.a]);
+    renderList(); renderSide(); showEmail(id); }));
+  if ($("#flag")) $("#flag").onclick = (e) => busy(e.currentTarget, "Flagging…", async () => {
+    await api("inbox", `/drafts/${d.id}/flag`, {method: "POST", body: {reason: $("#flagWhy").value || "bad reply", reviewer: "consultant"}});
+    toast("Flagged. Auto-sending for this category is switched off."); renderSide(); showEmail(id); });
+}
+async function renderSide() {
+  const [a, p] = await Promise.all([api("inbox", "/autonomy").catch(() => null), api("inbox", "/prompts").catch(() => [])]);
+  if (!a || !$("#side")) return;
+  $("#side").innerHTML = `<div class="card"><h3>Trust to send alone</h3>
+      <p class="small muted" style="margin-top:0">A type of email can be switched to auto-send after <b>${a.threshold}</b> drafts in a row approved without changes. Any edit resets it.</p>
+      ${a.categories.length ? a.categories.map((c) => `<div class="auto-row"><div class="top"><b class="small">${CAT[c.category] || c.category}</b>
+          ${c.eligible ? `<button data-cat="${c.category}" data-on="${c.enabled ? 0 : 1}" style="padding:3px 9px;font-size:12px">${c.enabled ? "On · turn off" : "Turn on"}</button>` : `<span class="small muted">${c.streak}/${a.threshold}</span>`}</div>
+          <div class="bar"><i style="width:${Math.min(100, 100 * c.streak / a.threshold)}%;background:var(--inbox)"></i></div></div>`).join("") :
+        '<p class="small muted">No reviews yet.</p>'}
+      <div style="margin-top:10px">${a.never_autonomous.map((c) => `<span class="pill">🔒 ${CAT[c] || c}</span>`).join("")}</div>
+      <p class="small muted" style="margin:4px 0 0">Locked types always need a person.</p></div>
+    <div class="card"><h3>Prompt versions</h3>${p.map((v) => `<div class="auto-row"><div class="top"><b class="small">${esc(v.version)}</b>
+        ${v.active ? '<span class="pill ok">active</span>' : `<button data-v="${esc(v.version)}" style="padding:3px 9px;font-size:12px">Activate</button>`}</div>
+        <div class="small muted">${v.reviews} reviews · edit rate ${v.edit_rate == null || !v.reviews ? "–" : Math.round(v.edit_rate * 100) + "%"}</div>
+        ${v.style_rules ? `<pre class="small mail" style="margin-top:6px">${esc(v.style_rules)}</pre>` : ""}</div>`).join("")}</div>`;
+  $$("[data-cat]").forEach((b) => b.onclick = () => busy(b, "", async () => {
+    await api("inbox", `/autonomy/${b.dataset.cat}/${b.dataset.on === "1" ? "enable" : "disable"}?who=consultant`, {method: "POST"}); renderSide(); }));
+  $$("[data-v]").forEach((b) => b.onclick = () => busy(b, "", async () => {
+    await api("inbox", `/prompts/${b.dataset.v}/activate`, {method: "POST"}); toast(`${b.dataset.v} is now active`); renderSide(); }));
+}
+
+/* ================= SCOPE ================= */
+let selRun = null, scopeTab = "requirements";
+const VERDICT = {existing_configuration: ["Already built in", "ok"], existing_with_limitation: ["Built in, with limits", "warn"],
+  custom_development: ["Custom work", "scope"], needs_clarification: ["Needs clarification", "bad"]};
+async function scope() {
+  setHead("Scope Builder", "Five AI agents turn a client meeting into scope, hours and a proposal. You approve before anything is sent.", "var(--scope)",
+    `<button id="samples">Load sample meetings</button><button class="primary" id="newMeeting">+ Add transcript</button>`);
+  $("#view").innerHTML = `<div class="scope"><div id="projects"></div><div id="run"></div></div>`;
+  $("#samples").onclick = (e) => busy(e.currentTarget, "Loading…", async () => { await api("scope", "/projects/load-samples", {method: "POST"}); toast("Sample projects added"); renderProjects(); });
+  $("#newMeeting").onclick = meetingModal;
+  await renderProjects();
+  if (selRun) showRun(selRun); else $("#run").innerHTML = `<div class="card">${empty("No run selected", 'Click "Run agents" on a meeting, or pick an earlier run.')}</div>`;
+}
+async function renderProjects() {
+  const ps = await api("scope", "/projects").catch((e) => { toast(e.message, true); return []; });
+  $("#projects").innerHTML = ps.length ? ps.map((p) => `<div class="card proj"><b>${esc(p.client)}</b><div class="small muted">${esc(p.name)}</div>
+      ${p.meetings.map((m) => { const runs = p.runs.filter((r) => r.meeting_id === m.id);
+        return `<div class="meeting"><div class="t">${m.is_follow_up ? "↳ " : ""}${esc(m.title)}</div>
+          <div class="small muted">${esc(m.meeting_date || "")}${m.is_follow_up ? " · follow-up" : ""}</div>
+          <div class="runs"><button class="primary" data-run="${m.id}" style="padding:4px 10px;font-size:12.5px">▶ Run agents</button>
+          ${runs.map((r) => `<span class="runchip ${r.status} ${r.id == selRun ? "on" : ""}" data-show="${r.id}">run ${r.id} · ${r.status}</span>`).join("")}</div></div>`; }).join("")
+        || '<p class="small muted">No transcripts yet.</p>'}</div>`).join("") :
+    `<div class="card">${empty("No projects yet", 'Click "Load sample meetings" to try it.')}</div>`;
+  $$("[data-run]").forEach((b) => b.onclick = () => runAgents(b));
+  $$("[data-show]").forEach((c) => c.onclick = () => { selRun = c.dataset.show; renderProjects(); showRun(selRun); });
+}
+async function runAgents(btn) {
+  const steps = ["Reading transcript", "Finding requirements", "Checking product features", "Writing scope", "Estimating hours", "Writing proposal"];
+  let i = 0;
+  $("#run").innerHTML = `<div class="card"><div class="working"><span class="spin" style="color:var(--scope)"></span><b>The agents are working…</b></div>
+    <p class="small muted">With Claude this can take a minute or two for a long meeting.</p><div class="agents">${steps.map((s) => `<span>${s}</span>`).join("")}</div></div>`;
+  const tick = setInterval(() => { $$(".agents span").forEach((s, j) => s.classList.toggle("on", j === i % steps.length)); i++; }, 900);
+  await busy(btn, "Running…", async () => {
+    try { const run = await api("scope", `/meetings/${btn.dataset.run}/run`, {method: "POST"}); selRun = run.id; scopeTab = run.artifacts.change_report ? "changes" : "requirements";
+      toast("Done. Review the draft, then approve it."); await renderProjects(); showRun(run.id); }
+    catch (e) { $("#run").innerHTML = `<div class="card"><span class="pill bad">Could not run</span><p>${esc(e.message)}</p></div>`; throw e; }
+    finally { clearInterval(tick); }
+  });
+}
+function md(text) {
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/_(.+?)_/g, "<i>$1</i>");
+  let out = "", list = false;
+  for (const line of text.split("\n")) {
+    const h = line.match(/^(#{1,4})\s+(.*)/), li = line.match(/^\s*[-*]\s+(.*)/);
+    if (li) { if (!list) { out += "<ul>"; list = true; } out += `<li>${inline(li[1])}</li>`; continue; }
+    if (list) { out += "</ul>"; list = false; }
+    if (h) out += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; else if (line.trim()) out += `<p>${inline(line)}</p>`;
+  }
+  return out + (list ? "</ul>" : "");
+}
+async function showRun(id) {
+  const run = await api("scope", `/runs/${id}`).catch((e) => { toast(e.message, true); return null; }); if (!run || !$("#run")) return;
+  const A = run.artifacts, R = A.requirements, feas = Object.fromEntries(A.feasibility.map((f) => [f.requirement_id, f]));
+  const tabs = [["requirements", "Requirements"], ["feasibility", "Product check"], ["scope", "Scope"], ["estimate", "Estimate"], ["proposal", "Proposal"]]
+    .concat(A.change_report ? [["changes", "Changes vs approved"]] : []);
+  if (!tabs.some(([k]) => k === scopeTab)) scopeTab = "requirements";
+  const list = (xs) => xs.length ? `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : '<p class="small muted">None</p>';
+  const body = {
+    requirements: () => `<table><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th><th>From the meeting</th></tr>${R.requirements.map((r) => `<tr>
+        <td><b>${esc(r.id)}</b></td><td><b>${esc(r.title)}</b><div class="small muted">${esc(r.description)}</div>
+          ${r.origin === "inferred" ? '<span class="pill">inferred</span>' : ""}${A.carried_over.includes(r.id) ? '<span class="pill">not re-confirmed</span>' : ""}</td>
+        <td><span class="pill ${r.priority === "must" ? "scope" : ""}">${r.priority}</span></td>
+        <td><span class="pill ${r.status === "confirmed" ? "ok" : "warn"}">${r.status}</span></td>
+        <td class="small muted">Line ${r.source_lines.join(", ")}<br><i>"${esc(r.quote)}"</i></td></tr>`).join("")}</table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px"><div><h4>Decisions</h4>${list(R.decisions)}<h4>Constraints</h4>${list(R.constraints)}</div>
+      <div><h4>Deadline &amp; budget</h4><p>📅 ${esc(R.deadline)}<br>💰 ${esc(R.budget)}</p><h4>Open questions</h4>${list(R.open_questions)}</div></div>`,
+    feasibility: () => `<p class="small muted" style="margin-top:0">For every requirement the agent asked the Knowledge Brain whether the product can already do it.</p>
+      <table><tr><th>ID</th><th>Requirement</th><th>Verdict</th><th>Why</th></tr>${R.requirements.map((r) => { const f = feas[r.id] || {}; const [l, c] = VERDICT[f.verdict] || ["–", ""];
+        return `<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.title)}</td><td><span class="pill ${c}">${l}</span></td><td class="small">${esc(f.explanation)}
+          ${(f.kb_sources || []).slice(0, 2).map((u) => `<div><a href="${esc(u)}" target="_blank">${esc(u.replace("https://support.brilliantdirectories.com/support/solutions/articles/", "help article "))}</a></div>`).join("")}</td></tr>`; }).join("")}</table>`,
+    scope: () => `<p><b>Objective:</b> ${esc(A.scope.objective)}</p><p><b>Today's problem:</b> ${esc(A.scope.current_problem)}</p>
+      ${A.scope.deliverables.map((d) => `<div class="deliv"><b>${esc(d.id)} · ${esc(d.title)}</b> <span class="small muted">covers ${d.requirement_ids.join(", ")}</span>
+        <p class="small" style="margin:6px 0">${esc(d.description)}</p><b class="small">Done when:</b><ul class="small">${d.acceptance_criteria.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">${[["Not included", "exclusions"], ["Assumptions", "assumptions"], ["Client provides", "client_responsibilities"],
+        ["Open questions", "open_questions"], ["Dependencies", "dependencies"], ["Risks", "risks"]].map(([t, k]) => `<div><h4>${t}</h4>${list(A.scope[k])}</div>`).join("")}</div>`,
+    estimate: () => `<div class="tiles"><div class="card tile"><b>${A.totals.hours_low} h</b><span>best case</span></div>
+        <div class="card tile" style="border-color:var(--scope)"><b>${A.totals.hours_likely} h</b><span>most likely</span></div>
+        <div class="card tile"><b>${A.totals.hours_high} h</b><span>worst case</span></div>
+        <div class="card tile"><b>${A.totals.currency} ${fmt(A.totals.price_likely)}</b><span>likely price (${fmt(A.totals.rate)}/h)</span></div></div>
+      <table><tr><th>Deliverable</th><th>Task</th><th>Low</th><th>Likely</th><th>High</th><th>Reasoning</th></tr>${A.estimate.tasks.map((t) => `<tr>
+        <td>${esc(t.deliverable_id)}</td><td>${esc(t.name)}</td><td>${t.hours_low}</td><td><b>${t.hours_likely}</b></td><td>${t.hours_high}</td><td class="small muted">${esc(t.reasoning)}</td></tr>`).join("")}</table>
+      <p class="small muted">Confidence: ${esc(A.estimate.confidence)}. The price is calculated from hours × rate by code, not by the AI.</p>`,
+    proposal: () => `<div class="md">${md(A.proposal)}</div>`,
+    changes: () => { const c = A.change_report; return `<div class="tiles">
+        <div class="card tile"><b>${c.added.length}</b><span>added</span></div><div class="card tile"><b>${c.removed.length}</b><span>removed</span></div>
+        <div class="card tile"><b>${c.hours.before} → ${c.hours.after} h</b><span>${c.hours.delta >= 0 ? "+" : ""}${c.hours.delta} hours vs approved</span></div>
+        <div class="card tile"><b style="font-size:15px">${c.deadline.changed ? "Changed" : "Same"}</b><span>deadline: ${esc(c.deadline.after)}</span></div></div>
+      ${c.added.map((x) => `<div class="change add"><span class="sym">+</span><div><b>${esc(x.id)} ${esc(x.title)}</b> <span class="pill bad">outside agreed scope · quote extra</span>
+        <div class="small muted">"${esc(x.quote)}" (line ${x.source_lines.join(", ")})</div></div></div>`).join("")}
+      ${c.removed.map((x) => `<div class="change rem"><span class="sym">−</span><div><b>${esc(x.id)} ${esc(x.title)}</b><div class="small muted">Removed by the client</div></div></div>`).join("")}
+      ${c.modified.map((x) => `<div class="change mod"><span class="sym">~</span><div><b>${esc(x.id)} ${esc(x.title)}</b><div class="small muted">${x.changes.map(esc).join(", ")}</div></div></div>`).join("")}
+      <p class="small muted">Unchanged: ${c.unchanged.join(", ") || "none"} · compared with approved run ${run.baseline_run_id}</p>`; },
+  };
+  $("#run").innerHTML = `<div class="card"><div class="runhead"><div style="flex:1"><h3 style="margin:0">${esc(A.meeting.title)}</h3>
+        <div class="small muted">${A.meeting.lines} lines · ${A.meeting.sections} section(s) · ${esc(run.models.join(", "))} · ${money(run.cost_usd)} · ${(run.latency_ms / 1000).toFixed(1)} s</div></div>
+        <span class="pill ${run.status === "approved" ? "ok" : run.status === "draft" ? "warn" : ""}">${run.status}${run.approved_by ? " by " + esc(run.approved_by) : ""}</span></div>
+      ${A.review_issues.length ? `<div class="issues"><b>Review found ${A.review_issues.length} issue(s):</b><ul style="margin:4px 0 0">${A.review_issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`
+        : '<div class="small" style="color:var(--ok);margin-top:8px">✓ Consistency review passed</div>'}
+      ${run.status === "draft" ? `<div class="approve"><input id="reviewer" placeholder="Your name" style="max-width:190px"><input id="note" placeholder="Approval note${A.review_issues.length ? " (required: there are issues)" : " (optional)"}">
+          <button class="primary" id="approve">Approve</button></div>`
+        : `<div class="actions-row"><a href="/api/scope/runs/${run.id}/proposal.md" target="_blank"><button>⬇ Download approved proposal</button></a></div>`}
+      <div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${k === scopeTab ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div>${body[scopeTab]()}</div></div>`;
+  $$("[data-tab]").forEach((b) => b.onclick = () => { scopeTab = b.dataset.tab; showRun(id); });
+  if ($("#approve")) $("#approve").onclick = (e) => busy(e.currentTarget, "Approving…", async () => {
+    await api("scope", `/runs/${id}/approve`, {method: "POST", body: {reviewer: $("#reviewer").value || "consultant", note: $("#note").value || null}});
+    toast("Approved. The proposal can now be sent, and follow-ups compare against this version."); renderProjects(); showRun(id); });
+}
+async function meetingModal() {
+  const ps = await api("scope", "/projects").catch(() => []);
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="card"><h3>Add a meeting transcript</h3>
+    <div class="field"><label>Project</label><select id="mp">${ps.map((p) => `<option value="${p.id}">${esc(p.client)} · ${esc(p.name)}</option>`).join("")}<option value="new">+ New project…</option></select></div>
+    <div id="newp" style="display:${ps.length ? "none" : "grid"};grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label>Client</label><input id="mc"></div><div class="field"><label>Project name</label><input id="mn"></div></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px"><div class="field"><label>Meeting title</label><input id="mt" placeholder="Kick-off call"></div>
+      <div class="field"><label>Date</label><input id="md" type="date"></div></div>
+    <div class="field"><label>Transcript <span class="muted">(format: [mm:ss] Name: what was said)</span></label><textarea id="mx" rows="10" placeholder="[00:00] Consultant: Thanks for joining..."></textarea></div>
+    <p class="small muted">The first meeting of a project is the original; later ones are follow-ups and are compared with the approved scope.</p>
+    <div class="actions-row" style="justify-content:flex-end"><button id="mcancel">Cancel</button><button class="primary" id="msave">Add transcript</button></div></div>`;
+  document.body.append(m);
+  if (!ps.length) $("#mp", m).value = "new";
+  $("#mp", m).onchange = () => $("#newp", m).style.display = $("#mp", m).value === "new" ? "grid" : "none";
+  $("#mcancel", m).onclick = () => m.remove(); m.onclick = (e) => { if (e.target === m) m.remove(); };
+  $("#msave", m).onclick = (e) => busy(e.currentTarget, "Saving…", async () => {
+    let pid = $("#mp", m).value;
+    if (pid === "new") pid = (await api("scope", "/projects", {method: "POST", body: {client: $("#mc", m).value, name: $("#mn", m).value}})).id;
+    await api("scope", `/projects/${pid}/meetings`, {method: "POST", body: {title: $("#mt", m).value, transcript: $("#mx", m).value, meeting_date: $("#md", m).value || null}});
+    m.remove(); toast("Transcript added. Click \"Run agents\" to process it."); renderProjects(); });
+}
+
+/* ================= start ================= */
+refreshHealth(); setInterval(refreshHealth, 15000);
+route();
+</script>
+</body>
+</html>

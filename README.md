@@ -7,6 +7,7 @@ Three connected services for a web agency that builds directory sites on **Brill
 | `task1-knowledge-brain/` | Crawls the whole help center (1,559 articles, 6,235 screenshots) and answers questions with citations. Says "I don't know" when it has no evidence. Unanswered questions go to a human expert, and the expert's answer goes back into the knowledge base. | 8001 |
 | `task2-inbox-agent/` | Classifies customer emails, asks the Knowledge Brain, and drafts a reply. A human approves, edits or rejects it. The agent learns house style from edits. A category can only send on its own after 20 unchanged approvals in a row. | 8002 |
 | `task3-meeting-to-scope/` | A team of agents turns meeting transcripts into requirements, a feasibility check (via the Knowledge Brain), scope, an hour estimate and a proposal. Follow-up meetings get a change report against the approved baseline. Nothing goes out without approval. | 8003 |
+| `portal/` | **Consultant Console**: one front end for all three (Home dashboard, Knowledge, Inbox, Scope). It only forwards requests to the three APIs and has no logic of its own. | **8000** |
 
 All three are Python 3.12+ with FastAPI, and each has a small web screen at `/` and API docs at `/docs`. Task 2 and Task 3 talk to Task 1 only over HTTP.
 
@@ -16,7 +17,7 @@ All three are Python 3.12+ with FastAPI, and each has a small web screen at `/` 
 python run.py setup              # creates .venv, installs everything, creates .env from .env.example
 # put ANTHROPIC_API_KEY=... in .env (never commit it)
 python run.py ingest             # crawls the help center (polite and resumable; later runs fetch only changed pages)
-python run.py                    # starts all three services
+python run.py                    # starts all three services + the Consultant Console -> open http://localhost:8000
 python run.py test               # 31 tests
 python run.py eval               # all evals -> */evaluation/results/*.csv
 ```
