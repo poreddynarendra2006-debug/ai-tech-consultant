@@ -1,0 +1,24 @@
+# PLACEHOLDER SAMPLE - replace with your own recorded role-play transcript (same format: [mm:ss] Speaker: text)
+# Meeting C - Follow-up to Meeting A | Client: Green Thumb Garden Directory (Ravi, owner; Kavya, operations) | Consultant: Narendra | Date: 2026-12-08
+[00:00] Narendra: Hi Ravi, hi Kavya. Thanks for reviewing the proposal. What did you think?
+[00:06] Ravi: Mostly good. A few changes. First, we talked to some members and we want to add a filter for "available this week". Homeowners keep asking who can come quickly.
+[00:19] Narendra: So members would mark their availability, and customers filter on it. How would members update it?
+[00:25] Kavya: A simple toggle in their dashboard, "available this week" yes or no. It resets every Monday.
+[00:32] Narendra: Resetting every Monday means a scheduled job. That's new work, I'll estimate it separately. Is it a must?
+[00:38] Ravi: Yes, must. It's our main selling point for next season.
+[00:43] Narendra: Noted. Anything to remove?
+[00:46] Ravi: Yes, drop the price range filter. Members didn't like declaring budget or premium. So no price level field and no price filter.
+[00:56] Narendra: OK, removing the price level field and the price filter. That reduces the estimate.
+[01:01] Kavya: And on sorting - we decided rating first, then distance.
+[01:06] Narendra: Good, that closes the open question. Rating first, then distance.
+[01:10] Ravi: The other change is timing. We got a sponsor for a garden show on 20 January, so we need everything live by 10 January, not 15.
+[01:20] Narendra: Five days earlier. We may need to phase it. What matters most for 10 January?
+[01:26] Ravi: Search with radius, the filters, and the mobile layout. The zero results report can come after.
+[01:33] Narendra: So the zero-results report moves to after launch. And the click-to-call button stays?
+[01:38] Ravi: Yes, stays.
+[01:40] Kavya: One more thing. Can members also get a monthly email showing how many times they appeared in search? They would love that.
+[01:48] Narendra: That wasn't in the agreed scope. It's a member analytics email - I'll flag it as an additional item and quote it separately.
+[01:56] Ravi: Fine. And the AI search idea - still later. Not this phase.
+[02:01] Narendra: OK, AI search stays out of this phase. Let me summarise: add availability filter, remove price filter and field, sort by rating then distance, launch moves to 10 January with the zero-results report after launch, and a new member search-stats email quoted separately.
+[02:18] Ravi: Exactly.
+[02:19] Narendra: I'll send a revised scope with a change report.

@@ -1,0 +1,46 @@
+# PLACEHOLDER SAMPLE - replace with your own recorded role-play transcript (same format: [mm:ss] Speaker: text)
+# Meeting A - Website improvements | Client: Green Thumb Garden Directory (Ravi, owner) | Consultant: Narendra | Date: 2026-12-01
+[00:00] Narendra: Hi Ravi, thanks for making time. Can you tell me a bit about the directory and what's not working today?
+[00:08] Ravi: Sure. We list about 1,800 gardeners and landscapers across Telangana and Andhra. Homeowners come to find someone near them. The problem is search. People type "lawn" and get nothing useful, or they get a gardener 200 kilometres away.
+[00:31] Narendra: So results are not relevant and distance isn't respected. Is that on the main search bar on the homepage?
+[00:38] Ravi: Yes, the homepage search and also the search results page. We want customers to find someone fast. Honestly, make the search better.
+[00:47] Narendra: When you say better, what would a good result look like for a homeowner?
+[00:53] Ravi: They type a service, like lawn mowing or tree trimming, put their area, and see the closest people who actually do that service first. With ratings.
+[01:10] Narendra: Do members already pick their services when they sign up, or is it free text?
+[01:16] Ravi: They pick categories. Lawn care, tree work, landscaping design, irrigation, pest control. About 25 sub categories. But I don't think search uses them well.
+[01:30] Narendra: OK. And filters, you mentioned filters in your email.
+[01:34] Ravi: Yes. We need filters for service type, distance, rating, and price range. Price range is important, people want to know if it's budget or premium.
+[01:48] Narendra: Do members enter a price today?
+[01:51] Ravi: No. We'd have to ask them to. Maybe a simple dropdown, budget, standard, premium.
+[02:02] Narendra: Got it, so a new member field for price level, then a filter on it. Rating filter - do you have reviews on the site now?
+[02:10] Ravi: Yes, reviews are on. Members get star ratings from customers.
+[02:16] Narendra: Good. What about distance - customers search by city name or pin code?
+[02:22] Ravi: Mostly city or area. Pin code would be nice. And a radius, like within 10 km, 25 km, 50 km.
+[02:33] Narendra: Understood. Let me note that radius search is a must. Pin code is a nice to have?
+[02:39] Ravi: Pin code is nice to have. Radius is a must.
+[02:44] Narendra: What about mobile? You said in your email the site is hard to use on phones.
+[02:49] Ravi: Yes, 70 percent of our traffic is mobile. The filters on mobile take the whole screen, and the results cards are tiny. We want a better mobile experience. The filter panel should slide in, and the search results should be one card per row with a big call button.
+[03:10] Narendra: A click-to-call button on each result card on mobile. Should that call the member directly?
+[03:16] Ravi: Yes, directly. Members want calls.
+[03:20] Narendra: And on desktop, keep the current layout?
+[03:23] Ravi: Desktop is fine. Maybe just the same filters.
+[03:27] Narendra: You also mentioned AI in your email. What did you have in mind?
+[03:31] Ravi: Honestly I'm not sure. Everyone is talking about AI search. Maybe people can type "my lawn has brown patches" and it finds someone. Is that possible?
+[03:44] Narendra: It's possible, but it's a bigger piece of work. Let's capture it as an idea and decide after we know the budget. Is it a must for this phase?
+[03:52] Ravi: No, not a must. If it's expensive, later.
+[03:57] Narendra: OK. Timeline - when do you need the search and filters live?
+[04:02] Ravi: Before the monsoon season ends, people start garden work in October. So by 15 January at the latest. Ideally end of December.
+[04:14] Narendra: And budget, do you have a range in mind?
+[04:18] Ravi: Around 1.5 lakh rupees for this phase. Maybe a bit more if it's worth it.
+[04:25] Narendra: Thanks. Who will test and approve on your side?
+[04:29] Ravi: Me and my operations person, Kavya. She handles member support.
+[04:35] Narendra: Will you provide the list of price levels and update existing members, or should we?
+[04:40] Ravi: We'll send an email to members asking them to update. But we'd like you to set the default to "standard" for everyone so search doesn't break.
+[04:52] Narendra: Good point. One more question - do you want the search results sorted by distance or by rating by default?
+[04:58] Ravi: Distance first, then rating. Actually, hmm, let me think about that and come back. Kavya thinks rating first.
+[05:08] Narendra: I'll note that as an open question. Anything else? Analytics, SEO?
+[05:13] Ravi: Oh, yes. We want to know what people search for and don't find. A simple report of searches with zero results.
+[05:22] Narendra: A zero-results search report for the admin. Got it.
+[05:26] Ravi: That's it for now I think.
+[05:28] Narendra: Great. I'll check what the platform already supports - some of this may be settings rather than custom code, which keeps the cost down - and send you a scope, an estimate and a proposal. Then we can review together.
+[05:41] Ravi: Perfect. Thank you.

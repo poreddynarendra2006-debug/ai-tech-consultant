@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope Builder</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6eb; --accent:#2f6fde; --ok:#1f8a4c; --warn:#b26b00; --bad:#c0362c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:14px; align-items:center; }
+  header h1 { font-size:16px; margin:0; } .meta { color:var(--muted); font-size:12.5px; }
+  button { font:inherit; border-radius:7px; padding:6px 12px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); } button:disabled { opacity:.5; cursor:wait; }
+  .layout { display:grid; grid-template-columns:300px 1fr; min-height:calc(100vh - 50px); }
+  aside { background:var(--card); border-right:1px solid var(--line); padding:12px; overflow:auto; }
+  main { padding:18px 24px; overflow:auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  .tag { display:inline-block; font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:9px; background:#eef0f3; margin-right:4px; }
+  .draft { background:#fdf1df; color:var(--warn); } .approved { background:#e5f4ec; color:var(--ok); } .superseded { color:var(--muted); }
+  .existing_configuration { background:#e5f4ec; color:var(--ok); } .existing_with_limitation { background:#fdf1df; color:var(--warn); }
+  .custom_development { background:#e8eefc; color:var(--accent); } .needs_clarification { background:#fbe7e5; color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td, th { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .tabs button { border:none; background:none; color:var(--muted); } .tabs button.on { color:var(--ink); font-weight:600; border-bottom:2px solid var(--accent); border-radius:0; }
+  pre { white-space:pre-wrap; font:inherit; } textarea, input { width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:7px; }
+  .issue { color:var(--bad); } .add { color:var(--accent); } .rem { color:var(--bad); text-decoration:line-through; } .mod { color:var(--warn); }
+</style>
+</head>
+<body>
+<header><h1>Scope Builder</h1><button id="samples">Load sample meetings</button><span class="meta" id="mode"></span></header>
+<div class="layout">
+  <aside>
+    <div id="projects"></div>
+    <details class="card"><summary>Add a project or transcript</summary>
+      <input id="client" placeholder="Client name" style="margin-top:6px"><input id="pname" placeholder="Project name" style="margin-top:6px">
+      <button id="addProject" style="margin-top:6px">Create project</button>
+      <select id="projSel" style="margin-top:10px;width:100%"></select>
+      <input id="mtitle" placeholder="Meeting title" style="margin-top:6px">
+      <textarea id="mtext" rows="6" placeholder="[00:00] Name: what was said..." style="margin-top:6px"></textarea>
+      <button id="addMeeting" style="margin-top:6px">Add transcript</button>
+    </details>
+  </aside>
+  <main id="main"><p class="meta">Pick a meeting and click "Run agents".</p></main>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (path, opts = {}) => { const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts});
+  const ct = r.headers.get("content-type") || ""; const body = ct.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(body.detail || body || r.statusText); return body; };
+
+async function loadProjects() {
+  const ps = await api("/projects");
+  $("#projSel").innerHTML = ps.map((p) => `<option value="${p.id}">${esc(p.client)}</option>`).join("");
+  $("#projects").innerHTML = ps.map((p) => `<div class="card"><b>${esc(p.client)}</b><div class="meta">${esc(p.name)}</div>
+    ${p.meetings.map((m) => `<div style="margin-top:6px">${m.is_follow_up ? "↳ " : ""}${esc(m.title)}
+      <button data-run="${m.id}" style="padding:2px 8px">Run agents</button>
+      ${p.runs.filter((r) => r.meeting_id === m.id).map((r) => `<a href="#" data-show="${r.id}"><span class="tag ${r.status}">run ${r.id} · ${r.status}</span></a>`).join("")}
+    </div>`).join("") || '<div class="meta">No transcripts yet</div>'}</div>`).join("") || '<p class="meta">No projects. Load the samples or add one.</p>';
+  document.querySelectorAll("[data-run]").forEach((b) => b.onclick = async () => {
+    b.disabled = true; b.textContent = "Running…";
+    try { const run = await api(`/meetings/${b.dataset.run}/run`, {method:"POST"}); await loadProjects(); show(run.id); }
+    catch (e) { alert(e.message); b.disabled = false; b.textContent = "Run agents"; } });
+  document.querySelectorAll("[data-show]").forEach((a) => a.onclick = (e) => { e.preventDefault(); show(a.dataset.show); });
+}
+
+let tab = "requirements";
+async function show(id) {
+  const run = await api(`/runs/${id}`); const A = run.artifacts; const feas = Object.fromEntries(A.feasibility.map((f) => [f.requirement_id, f]));
+  const tabs = ["requirements", "feasibility", "scope", "estimate", "proposal"].concat(A.change_report ? ["changes"] : []);
+  if (!tabs.includes(tab)) tab = "requirements";
+  const body = {
+    requirements: `<table><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th><th>Source</th></tr>${A.requirements.requirements.map((r) => `<tr>
+      <td>${esc(r.id)}</td><td><b>${esc(r.title)}</b><div class="meta">${esc(r.description)}</div>${r.origin === "inferred" ? '<span class="tag">inferred</span>' : ""}${A.carried_over.includes(r.id) ? '<span class="tag">not re-confirmed</span>' : ""}</td>
+      <td>${r.priority}</td><td>${r.status}</td><td class="meta">L${r.source_lines.join(", L")}<br>"${esc(r.quote)}"</td></tr>`).join("")}</table>
+      <h4>Decisions</h4><ul>${A.requirements.decisions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h4>Constraints</h4><ul>${A.requirements.constraints.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p><b>Deadline:</b> ${esc(A.requirements.deadline)} · <b>Budget:</b> ${esc(A.requirements.budget)}</p>
+      <h4>Open questions</h4><ul>${A.requirements.open_questions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`,
+    feasibility: `<table><tr><th>ID</th><th>Verdict</th><th>Why</th></tr>${A.requirements.requirements.map((r) => { const f = feas[r.id] || {};
+      return `<tr><td>${esc(r.id)}</td><td><span class="tag ${f.verdict}">${esc((f.verdict || "").replaceAll("_", " "))}</span></td><td>${esc(f.explanation)}
+      ${(f.kb_sources || []).slice(0, 2).map((u) => `<div><a href="${esc(u)}" target="_blank" class="meta">${esc(u)}</a></div>`).join("")}</td></tr>`; }).join("")}</table>`,
+    scope: `<p><b>Objective:</b> ${esc(A.scope.objective)}</p><p><b>Problem:</b> ${esc(A.scope.current_problem)}</p>
+      ${A.scope.deliverables.map((d) => `<div class="card"><b>${esc(d.id)} ${esc(d.title)}</b> <span class="meta">${d.requirement_ids.join(", ")}</span>
+      <p>${esc(d.description)}</p><ul>${d.acceptance_criteria.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}
+      ${["exclusions", "assumptions", "dependencies", "client_responsibilities", "open_questions", "risks"].map((k) =>
+        `<h4>${k.replace("_", " ")}</h4><ul>${A.scope[k].map((x) => `<li>${esc(x)}</li>`).join("") || "<li class='meta'>none</li>"}</ul>`).join("")}`,
+    estimate: `<table><tr><th>Deliverable</th><th>Task</th><th>Low</th><th>Likely</th><th>High</th><th>Reasoning</th></tr>${A.estimate.tasks.map((t) => `<tr>
+      <td>${esc(t.deliverable_id)}</td><td>${esc(t.name)}</td><td>${t.hours_low}</td><td>${t.hours_likely}</td><td>${t.hours_high}</td><td class="meta">${esc(t.reasoning)}</td></tr>`).join("")}
+      <tr><th colspan="2">Total</th><th>${A.totals.hours_low}</th><th>${A.totals.hours_likely}</th><th>${A.totals.hours_high}</th><th>${A.totals.currency} ${A.totals.price_likely.toLocaleString()} likely</th></tr></table>
+      <p class="meta">Confidence: ${A.estimate.confidence}. ${A.estimate.assumptions.map(esc).join(" ")}</p>`,
+    proposal: `<pre>${esc(A.proposal)}</pre>`,
+    changes: A.change_report ? `<div class="card"><b>Change report vs approved baseline (run ${run.baseline_run_id})</b>
+      <p>Hours: ${A.change_report.hours.before} → ${A.change_report.hours.after} (${A.change_report.hours.delta >= 0 ? "+" : ""}${A.change_report.hours.delta})
+      · Deadline: ${esc(A.change_report.deadline.before)} → ${esc(A.change_report.deadline.after)}</p>
+      ${A.change_report.added.map((x) => `<div class="add">+ ${esc(x.id)} ${esc(x.title)} <span class="tag needs_clarification">outside agreed scope – quote extra</span><div class="meta">"${esc(x.quote)}"</div></div>`).join("")}
+      ${A.change_report.removed.map((x) => `<div class="rem">− ${esc(x.id)} ${esc(x.title)}</div>`).join("")}
+      ${A.change_report.modified.map((x) => `<div class="mod">~ ${esc(x.id)} ${esc(x.title)}: ${x.changes.map(esc).join(", ")}</div>`).join("")}
+      <div class="meta">Unchanged: ${A.change_report.unchanged.join(", ") || "none"}</div></div>` : "",
+  }[tab];
+  $("#main").innerHTML = `<div class="card"><b>${esc(A.meeting.title)}</b> <span class="tag ${run.status}">${run.status}</span>
+      <div class="meta">${A.meeting.lines} lines in ${A.meeting.sections} section(s) · ${run.models.join(", ")} · $${run.cost_usd.toFixed(4)} · ${(run.latency_ms / 1000).toFixed(1)} s
+      ${run.approved_by ? ` · approved by ${esc(run.approved_by)} ${esc(run.approved_at)}` : ""}</div>
+      ${A.review_issues.length ? `<div class="issue"><b>Review issues:</b><ul>${A.review_issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>` : '<div class="meta">Consistency review: no issues</div>'}
+      ${run.status === "draft" ? `<div style="display:flex;gap:8px;margin-top:8px"><input id="reviewer" placeholder="Your name" style="max-width:180px"><input id="note" placeholder="Approval note (required if there are issues)"><button class="primary" id="approve">Approve</button></div>`
+        : `<a href="/runs/${run.id}/proposal.md" target="_blank">Download approved proposal</a>`}</div>
+    <div class="tabs">${tabs.map((t) => `<button class="${t === tab ? "on" : ""}" data-tab="${t}">${t}</button>`).join("")}</div>
+    <div class="card">${body}</div>`;
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; show(id); });
+  if ($("#approve")) $("#approve").onclick = async () => { try { await api(`/runs/${id}/approve`, {method:"POST",
+    body: JSON.stringify({reviewer: $("#reviewer").value || "consultant", note: $("#note").value || null})}); await loadProjects(); show(id); } catch (e) { alert(e.message); } };
+}
+
+$("#samples").onclick = async () => { await api("/projects/load-samples", {method:"POST"}); loadProjects(); };
+$("#addProject").onclick = async () => { await api("/projects", {method:"POST", body: JSON.stringify({client: $("#client").value, name: $("#pname").value})}); loadProjects(); };
+$("#addMeeting").onclick = async () => { try { await api(`/projects/${$("#projSel").value}/meetings`, {method:"POST",
+  body: JSON.stringify({title: $("#mtitle").value, transcript: $("#mtext").value})}); loadProjects(); } catch (e) { alert(e.message); } };
+api("/health").then((h) => $("#mode").textContent = `Model: ${h.llm} · Knowledge Brain: ${h.kb_url}`);
+loadProjects();
+</script>
+</body>
+</html>
