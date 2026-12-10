@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox Agent</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6eb; --accent:#2f6fde;
+          --ok:#1f8a4c; --warn:#b26b00; --bad:#c0362c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:16px; align-items:center; }
+  header h1 { font-size:16px; margin:0; } header .meta { margin-left:auto; }
+  button { font:inherit; border-radius:7px; padding:7px 12px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.danger { color:var(--bad); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .layout { flex:1; display:grid; grid-template-columns:340px 1fr 300px; min-height:0; }
+  .list { overflow:auto; border-right:1px solid var(--line); background:var(--card); }
+  .item { padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .item:hover, .item.sel { background:#eef3fc; }
+  .item .s { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .detail { overflow:auto; padding:18px 22px; }
+  .side { overflow:auto; border-left:1px solid var(--line); background:var(--card); padding:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  .meta { color:var(--muted); font-size:12.5px; }
+  .tag { display:inline-block; font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:9px; margin-right:4px; background:#eef0f3; }
+  .low { background:#e5f4ec; color:var(--ok); } .medium { background:#fdf1df; color:var(--warn); } .high { background:#fbe7e5; color:var(--bad); }
+  .human { background:#fbe7e5; color:var(--bad); } .sent { background:#e5f4ec; color:var(--ok); }
+  pre.mail { white-space:pre-wrap; font:inherit; margin:6px 0 0; }
+  textarea { width:100%; min-height:220px; font:inherit; padding:10px; border:1px solid var(--line); border-radius:8px; }
+  input { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:7px; width:100%; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  ul { margin:4px 0; padding-left:18px; } a { color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; } td, th { text-align:left; padding:4px; border-bottom:1px solid var(--line); }
+  .empty { color:var(--muted); padding:40px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Inbox Agent</h1>
+  <button id="load">Load 50 sample emails</button>
+  <button id="processAll">Draft all new</button>
+  <span class="meta" id="mode"></span>
+</header>
+<div class="layout">
+  <div class="list" id="list"></div>
+  <div class="detail" id="detail"><div class="empty">Select an email</div></div>
+  <div class="side">
+    <h3 style="margin-top:0">Autonomy</h3><div id="autonomy" class="meta"></div>
+    <h3>Prompt versions</h3><div id="prompts" class="meta"></div>
+    <div class="row"><button id="learn">Learn from edits</button></div>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts});
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || r.statusText);
+  return body;
+};
+let selected = null;
+
+async function refresh() {
+  const emails = await api("/emails");
+  $("#list").innerHTML = emails.length ? emails.map((e) => `<div class="item ${e.id === selected ? "sel" : ""}" data-id="${e.id}">
+      <div class="s">${esc(e.subject)}</div>
+      <div class="meta">${esc(e.sender)} · ${esc(e.id)}</div>
+      <div>${e.category ? `<span class="tag">${esc(e.category)}</span><span class="tag ${e.risk}">${e.risk}</span>` : ""}
+        ${e.status === "sent" ? '<span class="tag sent">sent</span>' : e.needs_human ? '<span class="tag human">needs human</span>' : ""}
+        ${e.status === "new" ? '<span class="tag">new</span>' : ""}${e.status === "escalated" ? '<span class="tag high">expert</span>' : ""}</div>
+    </div>`).join("") : '<div class="empty">No emails yet. Click "Load 50 sample emails".</div>';
+  document.querySelectorAll(".item").forEach((el) => el.onclick = () => show(el.dataset.id));
+  loadSide();
+}
+
+async function show(id) {
+  selected = id; refresh();
+  const email = (await api("/emails")).find((e) => e.id === id);
+  let draft = null;
+  try { draft = await api(`/emails/${id}/draft`); } catch (_) {}
+  const mail = `<div class="card"><b>${esc(email.subject)}</b><div class="meta">From ${esc(email.sender)}</div><pre class="mail">${esc(email.body)}</pre></div>`;
+  if (!draft) {
+    $("#detail").innerHTML = mail + `<button class="primary" id="go">Draft a reply</button>`;
+    $("#go").onclick = async () => { $("#go").disabled = true; $("#go").textContent = "Drafting…";
+      try { await api(`/emails/${id}/process`, {method:"POST"}); show(id); }
+      catch (e) { $("#detail").insertAdjacentHTML("beforeend", `<p class="tag high">${esc(e.message)}</p>`); } };
+    return;
+  }
+  const done = draft.review;
+  const sources = draft.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank">${esc(s.title)}</a></li>`).join("");
+  $("#detail").innerHTML = mail + `<div class="card">
+    <div><span class="tag">${draft.category}</span><span class="tag ${draft.risk}">${draft.risk} risk</span>
+      ${draft.urgency === "urgent" ? '<span class="tag high">urgent</span>' : ""}
+      ${draft.needs_human ? '<span class="tag human">needs human</span>' : '<span class="tag low">safe to send</span>'}</div>
+    <p><b>Summary:</b> ${esc(draft.summary)}</p>
+    ${draft.human_reasons.length ? `<p><b>Why a human:</b> ${draft.human_reasons.map(esc).join("; ")}</p>` : ""}
+    ${draft.guard_flags.length ? `<p style="color:var(--bad)"><b>Guardrail flags:</b> ${draft.guard_flags.map(esc).join("; ")}</p>` : ""}
+    <p><b>Knowledge base:</b> ${esc(draft.kb_status)}</p>${sources ? `<ul>${sources}</ul>` : ""}
+    <p class="meta">Next action: ${esc(draft.next_action)} · prompt ${esc(draft.prompt_version)} · ${draft.models.join(", ")} · $${draft.cost_usd.toFixed(4)} · ${draft.latency_ms} ms</p>
+  </div>
+  <div class="card">
+    ${done ? `<p><span class="tag sent">${esc(done.action)}</span> by ${esc(done.reviewer)} · ${done.unchanged ? "sent unchanged" : "edit ratio " + done.edit_ratio}</p><pre class="mail">${esc(done.final_text || "(handed to expert)")}</pre>
+      ${done.action === "auto_sent" ? `<div class="row"><input id="flagWhy" placeholder="What was wrong?"><button class="danger" id="flag">Flag bad auto-reply</button></div>` : ""}` :
+    `<textarea id="text">${esc(draft.reply)}</textarea>
+     <input id="why" placeholder="Reason for change (optional, helps the agent learn)" style="margin-top:8px">
+     <div class="row">
+       <button class="primary" data-a="approve">Approve & send</button>
+       <button data-a="edit">Send my edit</button>
+       <button data-a="reject">Reject & send my reply</button>
+       <button class="danger" data-a="expert">Needs expert</button>
+     </div>`}
+  </div>`;
+  document.querySelectorAll("[data-a]").forEach((b) => b.onclick = async () => {
+    try { await api(`/drafts/${draft.id}/review`, {method:"POST", body: JSON.stringify({action: b.dataset.a,
+      final_text: $("#text").value, reason: $("#why").value || null, reviewer: "support"})}); show(id); }
+    catch (e) { alert(e.message); }
+  });
+  if ($("#flag")) $("#flag").onclick = async () => { await api(`/drafts/${draft.id}/flag`, {method:"POST",
+    body: JSON.stringify({reason: $("#flagWhy").value || "bad reply", reviewer:"support"})}); show(id); };
+}
+
+async function loadSide() {
+  const a = await api("/autonomy");
+  $("#autonomy").innerHTML = `<p>Eligible after ${a.threshold} unchanged drafts in a row. Never autonomous: ${a.never_autonomous.join(", ")}.</p>
+    <table><tr><th>Category</th><th>Streak</th><th>Auto</th></tr>${a.categories.map((c) => `<tr><td>${esc(c.category)}</td><td>${c.streak}/${a.threshold}</td>
+    <td>${c.eligible ? `<button data-cat="${c.category}" data-on="${c.enabled ? 0 : 1}">${c.enabled ? "On – turn off" : "Turn on"}</button>` : (c.enabled ? "on" : "off")}</td></tr>`).join("")}</table>
+    ${a.log.slice(0,5).map((l) => `<div>${esc(l.created_at.slice(11,16))} ${esc(l.category)}: ${esc(l.event)} ${esc(l.detail)}</div>`).join("")}`;
+  document.querySelectorAll("[data-cat]").forEach((b) => b.onclick = async () => {
+    await api(`/autonomy/${b.dataset.cat}/${b.dataset.on === "1" ? "enable" : "disable"}?who=support`, {method:"POST"}); loadSide(); });
+  const p = await api("/prompts");
+  $("#prompts").innerHTML = p.map((v) => `<div class="card" style="padding:8px 10px">
+    <b>${esc(v.version)}</b> ${v.active ? '<span class="tag low">active</span>' : `<button data-v="${v.version}">Activate</button>`}
+    <div>${v.reviews} reviews · edit rate ${v.edit_rate == null ? "–" : Math.round(v.edit_rate * 100) + "%"}</div>
+    ${v.style_rules ? `<pre class="mail">${esc(v.style_rules)}</pre>` : ""}</div>`).join("");
+  document.querySelectorAll("[data-v]").forEach((b) => b.onclick = async () => { await api(`/prompts/${b.dataset.v}/activate`, {method:"POST"}); loadSide(); });
+}
+
+$("#load").onclick = async () => { await api("/emails/load-dataset", {method:"POST"}); refresh(); };
+$("#processAll").onclick = async () => {
+  $("#processAll").disabled = true;
+  const emails = (await api("/emails")).filter((e) => e.status === "new");
+  for (const [i, e] of emails.entries()) { $("#processAll").textContent = `Drafting ${i + 1}/${emails.length}…`;
+    try { await api(`/emails/${e.id}/process`, {method:"POST"}); } catch (_) {} }
+  $("#processAll").disabled = false; $("#processAll").textContent = "Draft all new"; refresh();
+};
+$("#learn").onclick = async () => { try { const r = await api("/prompts/learn", {method:"POST"}); alert(`Created ${r.version}:\n- ${r.rules.join("\n- ")}`); loadSide(); } catch (e) { alert(e.message); } };
+api("/health").then((h) => $("#mode").textContent = `Model: ${h.llm} · Knowledge Brain: ${h.kb_url}`);
+refresh();
+</script>
+</body>
+</html>
