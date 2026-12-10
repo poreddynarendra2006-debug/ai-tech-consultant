@@ -71,7 +71,7 @@ Only include facts from the inputs."""
 
 
 async def analyse(lines: list[Line], baseline: list[dict] | None, usage: Usage) -> MergedRequirements:
-    if not config.use_claude():
+    if not config.use_llm():
         return offline.analyse(lines, baseline)
     parts = sections(lines, config.SECTION_CHARS)
     extracted = await asyncio.gather(*(
@@ -98,7 +98,7 @@ async def check_feasibility(requirements: list[Requirement], usage: Usage) -> li
             return Feasibility(requirement_id=req.id, verdict="needs_clarification",
                                explanation="Help center has no clear answer; ask a product expert before estimating.",
                                kb_sources=urls)
-        if not config.use_claude():
+        if not config.use_llm():
             return offline.feasibility(req, kb, urls)
         verdict = await structured("feasibility", config.FEASIBILITY_MODEL, FEASIBILITY,
                                    f"<requirement>{req.model_dump_json()}</requirement>\n<help_center status=\"{kb['status']}\">"
@@ -114,7 +114,7 @@ async def check_feasibility(requirements: list[Requirement], usage: Usage) -> li
 
 
 async def write_scope(merged: MergedRequirements, feas: list[Feasibility], usage: Usage) -> Scope:
-    if not config.use_claude():
+    if not config.use_llm():
         return offline.scope(merged, feas)
     payload = (f"<requirements>{merged.model_dump_json()}</requirements>\n"
                f"<feasibility>{json.dumps([f.model_dump() for f in feas])}</feasibility>")
@@ -122,7 +122,7 @@ async def write_scope(merged: MergedRequirements, feas: list[Feasibility], usage
 
 
 async def estimate(scope: Scope, feas: list[Feasibility], usage: Usage) -> Estimate:
-    if not config.use_claude():
+    if not config.use_llm():
         return offline.estimate(scope, feas)
     payload = f"<scope>{scope.model_dump_json()}</scope>\n<feasibility>{json.dumps([f.model_dump() for f in feas])}</feasibility>"
     return await structured("estimator", config.WRITER_MODEL, ESTIMATE, payload, Estimate, usage)
@@ -130,7 +130,7 @@ async def estimate(scope: Scope, feas: list[Feasibility], usage: Usage) -> Estim
 
 async def write_proposal(client: str, merged: MergedRequirements, scope: Scope, est: Estimate, totals: dict,
                          usage: Usage) -> str:
-    if not config.use_claude():
+    if not config.use_llm():
         return offline.proposal(client, merged, scope, est, totals)
     payload = (f"<client>{client}</client>\n<requirements>{merged.model_dump_json()}</requirements>\n"
                f"<scope>{scope.model_dump_json()}</scope>\n<estimate>{est.model_dump_json()}</estimate>\n"

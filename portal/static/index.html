@@ -215,8 +215,11 @@ async function refreshHealth() {
   const llm = health.kb?.llm || health.inbox?.llm || health.scope?.llm;
   const up = ["kb", "inbox", "scope"].filter((s) => health[s]?.up).length;
   $("#modeBox").innerHTML = `<div><b>${up}/3</b> services running</div>
-    <div style="margin-top:4px">AI: <b>${llm === "claude" ? "Claude" : "Offline rules"}</b></div>
-    ${llm === "claude" ? "" : '<div class="small" style="margin-top:4px;color:#8d94b3">Add ANTHROPIC_API_KEY to .env for Claude</div>'}`;
+    <div style="margin-top:4px">AI: <b>${engineName(llm)}</b></div>
+    ${llm === "claude" || llm === "gemini" ? "" : '<div class="small" style="margin-top:4px;color:#8d94b3">Add ANTHROPIC_API_KEY (or GEMINI_API_KEY with LLM_PROVIDER=gemini) to .env</div>'}`;
+}
+function engineName(llm) {
+  return llm === "claude" ? "Claude" : llm === "gemini" ? "Gemini" : "Offline rules";
 }
 
 /* ================= router ================= */
@@ -251,7 +254,7 @@ async function home() {
       </div>
       <p class="small muted" style="margin:12px 0 0">Nothing reaches a customer or client without a person: drafts are approved, and proposals are signed off.</p></div>`;
   await refreshHealth();
-  $("#heroMode").innerHTML = `<span class="small">AI engine</span><b>${(health.kb?.llm || health.inbox?.llm) === "claude" ? "Claude" : "Offline rules"}</b>`;
+  $("#heroMode").innerHTML = `<span class="small">AI engine</span><b>${engineName(health.kb?.llm || health.inbox?.llm)}</b>`;
   const [kbs, emails, projects] = await Promise.all([
     api("kb", "/ingestion/status").catch(() => null), api("inbox", "/emails").catch(() => null), api("scope", "/projects").catch(() => null)]);
   const waiting = emails ? emails.filter((e) => e.status === "drafted").length : 0;

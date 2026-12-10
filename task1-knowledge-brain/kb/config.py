@@ -22,7 +22,25 @@ MODEL_PRICES: dict[str, tuple[float, float]] = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
+    # Gemini list prices (Google AI pricing page, Dec 2026). On a free-tier key the real cost is 0.
+    "gemini-3.8-flash": (0.75, 3.75),
+    "gemini-3.6-flash": (0.75, 3.75),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-3.1-flash-lite": (0.25, 1.50),
 }
+
+
+# Claude is the default provider. LLM_PROVIDER=gemini switches the default models to Gemini; any call whose
+# model name starts with "gemini" goes to Gemini either way (so evals can compare both).
+LLM_PROVIDER = _env("LLM_PROVIDER", "claude").lower()
+GEMINI_STRONG_MODEL = _env("GEMINI_STRONG_MODEL", "gemini-3.8-flash")
+GEMINI_FAST_MODEL = _env("GEMINI_FAST_MODEL", "gemini-3.1-flash-lite")
+
+
+def default_model(claude_model: str, tier: str = "strong") -> str:
+    if LLM_PROVIDER != "gemini":
+        return claude_model
+    return GEMINI_FAST_MODEL if tier == "fast" else GEMINI_STRONG_MODEL
 
 
 @dataclass(frozen=True)
@@ -38,10 +56,10 @@ class Settings:
     user_agent: str = _env("KB_USER_AGENT", "AITechConsultant-KnowledgeBrain/0.1 (student capstone; polite crawler)")
 
     # Models (Claude is the center; choice is decided by evals, see EVALS.md).
-    answer_model: str = _env("KB_ANSWER_MODEL", "claude-opus-5-5")
+    answer_model: str = _env("KB_ANSWER_MODEL", default_model("claude-opus-5-5"))
     answer_effort: str = _env("KB_ANSWER_EFFORT", "low")
     answer_prompt: str = _env("KB_ANSWER_PROMPT", "answer_v1")  # file in kb/prompts/, versioned
-    vision_model: str = _env("KB_VISION_MODEL", "claude-opus-5-5")
+    vision_model: str = _env("KB_VISION_MODEL", default_model("claude-opus-5-5"))
     vision_concurrency: int = int(_env("KB_VISION_CONCURRENCY", "4"))
     embed_model: str = _env("KB_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 
@@ -58,17 +76,24 @@ class Settings:
 
 settings = Settings()
 
-# "auto": use Claude when ANTHROPIC_API_KEY is set, otherwise run offline (extractive answers, no vision).
-# "offline": never call Claude (tests, demos without a key). "claude": always call Claude.
+# "auto": call the model when the chosen provider's key is set, otherwise run offline (extractive answers, no vision).
+# "offline": never call a model (tests, demos without a key). "on": always call the model.
 LLM_MODE = _env("LLM_MODE", "auto").lower()
 
 
-def use_claude() -> bool:
+def has_key(provider: str) -> bool:
+    if provider == "gemini":
+        return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+def use_llm() -> bool:
+    """True when agents should call a model; False means the rule-based offline fallbacks run instead."""
     if LLM_MODE == "offline":
         return False
-    if LLM_MODE == "claude":
+    if LLM_MODE in ("on", "claude", "gemini"):
         return True
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+    return has_key(LLM_PROVIDER)
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:

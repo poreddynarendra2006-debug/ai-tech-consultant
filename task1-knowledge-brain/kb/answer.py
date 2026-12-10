@@ -1,4 +1,5 @@
-"""RAG answering: retrieve evidence -> relevance gate -> Claude writes a cited answer -> validate -> escalate if needed."""
+"""RAG answering: retrieve evidence -> relevance gate -> the model (Claude by default) writes a cited answer
+-> validate -> escalate if needed."""
 
 from __future__ import annotations
 
@@ -9,13 +10,12 @@ import uuid
 from functools import lru_cache
 from typing import Literal
 
-import anthropic
 from pydantic import BaseModel, Field
 
 from kb import escalations
-from kb.config import ROOT, settings, use_claude
+from kb.config import ROOT, settings, use_llm
 from kb.db import connect, now
-from kb.llm import Usage, client
+from kb.llm import ModelUnavailable, Usage, structured
 from kb.retrieval.search import Hit, search
 from kb.schemas import ImageRef, QueryRequest, QueryResponse, Source, UsageInfo
 
@@ -58,7 +58,7 @@ async def answer_question(req: QueryRequest) -> QueryResponse:
         status, text, cited = "insufficient_evidence", NOT_FOUND, []
         reason = f"no passage above relevance {settings.min_relevance} (best {hits[0].similarity if hits else 0})"
     else:
-        result = await _ask_claude(req, relevant, model, usage)
+        result = await _ask_model(req, relevant, model, usage)
         cited = [relevant[i - 1] for i in dict.fromkeys(result.cited_sources) if 1 <= i <= len(relevant)]
         status, text = result.status, result.answer
         if status == "answered" and not cited:
@@ -106,8 +106,8 @@ def _offline_answer(hits: list[Hit]) -> LLMAnswer:
                      cited_sources=[1])
 
 
-async def _ask_claude(req: QueryRequest, hits: list[Hit], model: str, usage: Usage) -> LLMAnswer:
-    if not use_claude():
+async def _ask_model(req: QueryRequest, hits: list[Hit], model: str, usage: Usage) -> LLMAnswer:
+    if not use_llm():
         usage.model = OFFLINE_MODEL
         return _offline_answer(hits)
     user =f"<sources>\n{_evidence_block(hits)}\n</sources>\n"
@@ -115,20 +115,13 @@ async def _ask_claude(req: QueryRequest, hits: list[Hit], model: str, usage: Usa
         user += f"<customer_context>\n{req.context}\n</customer_context>\n"
     user += f"<question>{req.question}</question>"
     try:
-        response = await client().messages.parse(
-            model=model,
-            max_tokens=4000,
-            system=load_prompt(settings.answer_prompt),
-            output_config={"effort": settings.answer_effort},
-            messages=[{"role": "user", "content": user}],
-            output_format=LLMAnswer,
-        )
-    except (anthropic.APIConnectionError, anthropic.APIStatusError) as e:
-        raise KnowledgeServiceError(f"answer model unavailable: {type(e).__name__}") from e
-    usage.add(response)
-    if response.stop_reason == "refusal" or response.parsed_output is None:
+        result = await structured(model, load_prompt(settings.answer_prompt), user, LLMAnswer, usage,
+                                  max_tokens=4000, effort=settings.answer_effort)
+    except ModelUnavailable as e:
+        raise KnowledgeServiceError(f"answer model unavailable: {e}") from e
+    if result is None:  # refused, blocked or malformed: never guess
         return LLMAnswer(status="insufficient_evidence", answer="", cited_sources=[])
-    return response.parsed_output
+    return result
 
 
 def _images_for(hits: list[Hit]) -> list[ImageRef]:

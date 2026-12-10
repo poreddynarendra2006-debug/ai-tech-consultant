@@ -1,4 +1,5 @@
 anthropic>=2.19
+google-genai>=3.9  # optional second provider (LLM_PROVIDER=gemini)
 fastapi>=0.166
 uvicorn>=0.49
 httpx>=0.28

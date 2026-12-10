@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse
 from kb import escalations
 from kb.answer import KnowledgeServiceError, answer_question
 from kb.cli import status as kb_status
-from kb.config import ROOT, settings
+from kb.config import LLM_PROVIDER, ROOT, settings, use_llm
 from kb.db import connect, init_db
 from kb.ingestion.pipeline import run_ingestion
 from kb.retrieval.search import warmup
@@ -73,7 +73,8 @@ def health() -> dict:
         articles = conn.execute("SELECT COUNT(*) AS n FROM articles WHERE status='active'").fetchone()["n"]
         chunks = conn.execute("SELECT COUNT(*) AS n FROM chunks WHERE active=1").fetchone()["n"]
     return {"status": "ok" if chunks else "empty", "articles": articles, "chunks": chunks,
-            "ingestion_running": bool(_ingestion_task and not _ingestion_task.done())}
+            "ingestion_running": bool(_ingestion_task and not _ingestion_task.done()),
+            "llm": LLM_PROVIDER if use_llm() else "offline"}
 
 
 @app.post("/query", response_model=QueryResponse, dependencies=[Depends(require_key)])

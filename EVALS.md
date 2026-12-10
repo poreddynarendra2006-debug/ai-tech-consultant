@@ -1,8 +1,8 @@
 # Evaluations
 
-**Rules I followed.** Each task has a fixed test set in the repo. One runner per task (`*/evaluation/run_eval.py`) writes **one CSV row per case and configuration** (`expected, actual, quality, latency_ms, cost_usd, passed, failure_reason`) to `*/evaluation/results/`, plus a summary. Failed cases are never deleted. The same runner scores the offline baseline and every Claude model, so the numbers are comparable. Cost comes from the token counts the API returns, multiplied by the price table in each `config.py`.
+**Rules I followed.** Each task has a fixed test set in the repo. One runner per task (`*/evaluation/run_eval.py`) writes **one CSV row per case and configuration** (`expected, actual, quality, latency_ms, cost_usd, passed, failure_reason`) to `*/evaluation/results/`, plus a summary. Failed cases are never deleted. The same runner scores the offline baseline and every model (Claude or Gemini), so the numbers are comparable. Cost comes from the token counts the API returns, multiplied by the price table in each `config.py`.
 
-> **Status (10 Dec):** the offline baselines below are measured. The Claude columns need the API key: the commands are ready and the tables will be filled from the CSVs, not estimated.
+> **Status (10 Dec):** the offline baselines below are measured. No Claude API key was available for this project, so the model comparison runs on **Gemini** (second provider, same prompts and schemas; see DESIGN §5). The Claude rows stay in the tables with their commands so they can be filled the day a key exists. Every number is filled from the CSVs, not estimated.
 
 ## 1. Knowledge Brain (Task 1): 26 cases + every expert-answered question
 
@@ -26,8 +26,10 @@
 | claude-haiku-5-5 | _pending_ | | | |
 | claude-sonnet-5-5 | _pending_ | | | |
 | claude-opus-5-5 (effort low) | _pending_ | | | |
+| gemini-3.1-flash-lite | _pending_ | | | |
+| gemini-3.8-flash | _pending_ | | | |
 
-Offline fails on exactly what Claude is for: it cannot abstain on the SAP and injection questions, it quotes a paragraph without the exact term (KB-002 "URL Permalink", KB-021 "General Settings": the screenshot-only fact), and it cannot combine two articles. Run: `python -m evaluation.run_eval --answers --models claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5`.
+Offline fails on exactly what Claude is for: it cannot abstain on the SAP and injection questions, it quotes a paragraph without the exact term (KB-002 "URL Permalink", KB-021 "General Settings": the screenshot-only fact), and it cannot combine two articles. Run: `python -m evaluation.run_eval --answers --models gemini-3.1-flash-lite,gemini-3.8-flash` (Claude: same command with `claude-*` names).
 
 **Screenshots (vision) model.** 6,235 screenshots are queued. Planned comparison: 20 screenshots from different areas, each with a list of the UI labels visible in it, scored on label recall and hallucinated labels. Estimated cost for all of them (≈1,500 input + 250 output tokens per image): Opus ≈ $70, Sonnet ≈ $35, Haiku ≈ $2. If Haiku's label recall is within about 5 points of Opus, Haiku wins: the descriptions are used for retrieval, where exact labels matter more than prose.
 
@@ -41,6 +43,8 @@ Offline fails on exactly what Claude is for: it cannot abstain on the SAP and in
 | claude-haiku-5-5 | _pending_ | | | | |
 | claude-opus-5-5 | _pending_ | | | | |
 | `default`: Haiku classify + Opus draft | _pending_ | | | | |
+| gemini-3.1-flash-lite | _pending_ | | | | |
+| gemini-3.8-flash | _pending_ | | | | |
 
 **Label fix, recorded honestly:** the first run showed IN-030 ("how do I refund a member from the admin?") and IN-033 ("how can members cancel their own plan?") labelled `refund_cancellation` but expected to be answered without a human. These are product how-tos, not refund requests to us. I relabelled them `how_to` and split the category definition in the classifier prompt. Pass rate went from 72% to 76%. Both CSVs are kept.
 
@@ -56,10 +60,14 @@ Remaining baseline failures: missing product terms in extractive replies (IN-003
 | default (Opus analyst/writer, Haiku feasibility) | _pending_ | | | | | |
 | all claude-haiku-5-5 | _pending_ | | | | | |
 | all claude-opus-5-5 | _pending_ | | | | | |
+| all gemini-3.1-flash-lite | _pending_ | | | | | |
+| all gemini-3.8-flash | _pending_ | | | | | |
 
 **Failure case I will show in the demo:** offline, Meeting C's "drop the price range filter" removed **REQ-002**, the combined service/distance/rating/price filter requirement, because word overlap cannot tell one filter from four. The change report showed a removal the client never asked for. This is why the Claude analyst splits requirements into one need each and the merger must reuse baseline ids. It is also why a human approves every change report. The baseline also missed the budget ("1.5 lakh"), the renewal/downgrade rule and the product-shop exclusion.
 
-## 4. Model choices (provisional until the Claude columns are filled)
+## 4. Model choices (provisional until the model columns are filled)
+
+These are the Claude defaults. With `LLM_PROVIDER=gemini` the same roles use the strong Gemini model (`GEMINI_STRONG_MODEL`) where Opus is listed and the fast one (`GEMINI_FAST_MODEL`) where Haiku is listed; the Gemini rows above decide whether that split holds.
 
 | Step | Choice | Why | What would change it |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-"""External calls: Claude (structured output) and the Knowledge Brain API (Task 1)."""
+"""External calls: the model (Claude by default, Gemini for "gemini*" model names) and the Knowledge Brain API (Task 1)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import anthropic
 import httpx
 from pydantic import BaseModel
 
-from scoping import config
+from scoping import config, gemini
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -41,6 +41,17 @@ def _claude() -> anthropic.AsyncAnthropic:
 
 async def structured(agent: str, model: str, system: str, user: str, schema: type[T], usage: Usage,
                      effort: str = "medium", max_tokens: int = 16000) -> T:
+    if gemini.is_gemini(model):
+        try:
+            r = await gemini.generate(model, system, user, schema, max_tokens=max_tokens, effort=effort)
+        except gemini.GeminiError as e:
+            raise ModelError(f"{agent}: {e}") from e
+        usage.calls.append({"agent": agent, "model": model, "input_tokens": r.input_tokens,
+                            "output_tokens": r.output_tokens,
+                            "cost_usd": config.cost_usd(model, r.input_tokens, r.output_tokens)})
+        if r.parsed is None:
+            raise ModelError(f"{agent}: output did not match schema (finish_reason={r.finish_reason})")
+        return r.parsed
     try:
         response = await _claude().messages.parse(
             model=model, max_tokens=max_tokens, system=system, output_config={"effort": effort},

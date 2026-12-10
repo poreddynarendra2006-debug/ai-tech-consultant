@@ -1,15 +1,15 @@
-"""Read help-center screenshots with Claude's vision, so answers hidden in images become searchable text."""
+"""Read help-center screenshots with the model's vision (Claude by default), so answers hidden in images
+become searchable text."""
 
 from __future__ import annotations
 
-import base64
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from kb.config import settings
 from kb.ingestion.fetcher import PoliteFetcher
-from kb.llm import Usage, client
+from kb.llm import Usage, structured
 
 PROMPT_VERSION = "vision-v1"
 MEDIA_TYPES = {"image/png", "image/jpeg", "image/gif", "image/webp"}
@@ -50,19 +50,5 @@ async def describe_image(
     if media_type not in MEDIA_TYPES or not (MIN_BYTES <= len(data) <= MAX_BYTES):
         return None
 
-    response = await client().messages.parse(
-        model=settings.vision_model,
-        max_tokens=2048,
-        output_config={"effort": "low"},
-        messages=[{
-            "role": "user",
-            "content": [
-                {"type": "image", "source": {"type": "base64", "media_type": media_type,
-                                             "data": base64.standard_b64encode(data).decode()}},
-                {"type": "text", "text": PROMPT.format(title=title, context=context[:700])},
-            ],
-        }],
-        output_format=ScreenshotReading,
-    )
-    usage.add(response)
-    return response.parsed_output
+    return await structured(settings.vision_model, "", PROMPT.format(title=title, context=context[:700]),
+                            ScreenshotReading, usage, max_tokens=2048, effort="low", image=(data, media_type))

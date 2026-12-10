@@ -4,7 +4,7 @@
   python run.py ingest [--limit N]  crawl the help center into the Knowledge Brain (resumable)
   python run.py                  start all three services + the Consultant Console front end on http://localhost:8000
   python run.py test             run every task's tests
-  python run.py eval             run every task's evals (offline baseline unless an API key is set)
+  python run.py eval             run every task's evals (offline baseline unless a Claude or Gemini key is set)
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def setup() -> int:
     rc = sh([python(), "-m", "pip", "install", "-q", "-r", "requirements.txt"])
     if not (ROOT / ".env").exists():
         (ROOT / ".env").write_text((ROOT / ".env.example").read_text(encoding="utf-8"), encoding="utf-8")
-        print("Created .env from .env.example - put your ANTHROPIC_API_KEY there (never commit it).")
+        print("Created .env from .env.example - put ANTHROPIC_API_KEY (or GEMINI_API_KEY + LLM_PROVIDER=gemini) there. Never commit it.")
     return rc
 
 

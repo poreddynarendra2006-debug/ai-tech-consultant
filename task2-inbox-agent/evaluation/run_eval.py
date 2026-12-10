@@ -2,6 +2,7 @@
 
   python -m evaluation.run_eval                          # offline baseline, all emails
   python -m evaluation.run_eval --models default,claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
+  python -m evaluation.run_eval --models gemini-3.1-flash-lite,gemini-3.8-flash      # needs GEMINI_API_KEY
 
 A model name means that model classifies AND drafts; "default" uses the configured mix (CLASSIFY_MODEL + DRAFT_MODEL).
 Needs the Knowledge Brain on KB_URL (default http://localhost:8001); if it is down, that is recorded per row.
@@ -19,7 +20,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from inbox import agent, config, kb_client
+from inbox import agent, config, gemini, kb_client
 from inbox.llm import Usage
 
 HERE = Path(__file__).parent
@@ -104,11 +105,17 @@ def main() -> None:
     emails = json.loads((ROOT / "data" / "emails.json").read_text(encoding="utf-8"))
     if a.split != "all":
         emails = [e for e in emails if e["split"] == a.split]
-    models = [m for m in a.models.split(",") if m] or ([config.CLASSIFY_MODEL] if config.use_claude() else [OFFLINE])
-    if any(m != OFFLINE for m in models) and not config.use_claude():  # "default" needs a key too
-        raise SystemExit("Claude models requested but no ANTHROPIC_API_KEY is set (or LLM_MODE=offline).")
-    if OFFLINE in models and config.use_claude():
+    models = [m for m in a.models.split(",") if m] or ([config.CLASSIFY_MODEL] if config.use_llm() else [OFFLINE])
+    if OFFLINE in models and config.use_llm():
         raise SystemExit("Run the offline baseline with LLM_MODE=offline.")
+    if "default" in models and not config.use_llm():
+        raise SystemExit('"default" needs the configured provider\'s key (LLM_PROVIDER and its API key in .env).')
+    named = [m for m in models if m not in (OFFLINE, "default")]
+    no_key = [m for m in named if not config.has_key("gemini" if gemini.is_gemini(m) else "claude")]
+    if no_key:
+        raise SystemExit(f"No API key for {', '.join(no_key)}: set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env.")
+    if named:
+        config.LLM_MODE = "on"  # an explicitly named model is always called, whatever LLM_PROVIDER says
     rows = asyncio.run(run(emails, models, a.concurrency))
     out = HERE / "results"
     out.mkdir(exist_ok=True)

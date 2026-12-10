@@ -45,7 +45,7 @@ def page() -> FileResponse:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "llm": "claude" if config.use_claude() else "offline", "kb_url": config.KB_URL}
+    return {"status": "ok", "llm": config.LLM_PROVIDER if config.use_llm() else "offline", "kb_url": config.KB_URL}
 
 
 @app.get("/projects")

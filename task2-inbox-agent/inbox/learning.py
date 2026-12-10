@@ -63,7 +63,7 @@ async def propose_version(min_edits: int = 3) -> dict:
     if len(edits) < min_edits:
         raise ValueError(f"need at least {min_edits} edited or rejected drafts, have {len(edits)}")
     parent = active_version()
-    if config.use_claude():
+    if config.use_llm():
         examples = "\n\n".join(
             f"<example category=\"{e['category']}\" reason=\"{e.get('reason') or ''}\">\n<draft>{e['draft']}</draft>\n"
             f"<sent>{e['final_text']}</sent>\n</example>" for e in edits)

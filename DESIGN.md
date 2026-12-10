@@ -83,10 +83,11 @@ Prices are calculated **in code** from hours × rate, never by the model.
 
 ## 5. Across all three
 
-- **Offline mode** (`LLM_MODE=offline`, or no key): every Claude step has a simple rule-based fallback, so tests and demos run without spending money and the baseline in the evals is real. Offline outputs are labelled as such (`offline-extractive`, `(offline rule)`).
-- **Structured outputs** everywhere (`messages.parse` with pydantic schemas), so there is no regex parsing of model text and a schema mismatch is a clear error.
+- **Two providers, one contract.** Claude is the default (`LLM_PROVIDER=claude`). Gemini is a second provider (`LLM_PROVIDER=gemini`, or any model name starting with `gemini`). Each task's single model-call function routes by model name to `messages.parse` or to a small Gemini adapter (`gemini.py`), which sends the same system prompt, user text and pydantic schema and returns the same validated object, token counts and errors. Claude's effort levels map to Gemini thinking levels; Gemini rate limits (429) are retried with back-off. Prompts, guardrails, gates and offline fallbacks are shared, so the providers differ only in the model. I added Gemini because no Claude API key was available for this project: it lets the real pipeline run and be measured, and the Claude path stays ready.
+- **Offline mode** (`LLM_MODE=offline`, or no key): every model step has a simple rule-based fallback, so tests and demos run without spending money and the baseline in the evals is real. Offline outputs are labelled as such (`offline-extractive`, `(offline rule)`).
+- **Structured outputs** everywhere (`messages.parse` or Gemini `response_schema`, both with the same pydantic schemas), so there is no regex parsing of model text and a schema mismatch is a clear error.
 - **Cost and latency** are recorded per call (tokens × price table) and returned in API responses and eval CSVs.
-- **Failure handling:** Claude errors give 503 (KB) or a model error to the reviewer, never a fake answer. KB errors downgrade gracefully. The crawler retries and resumes.
+- **Failure handling:** model errors (either provider) give 503 (KB) or a model error to the reviewer, never a fake answer. KB errors downgrade gracefully. The crawler retries and resumes.
 - **Security:** `.env` is never committed. Every prompt treats retrieved text, emails and transcripts as data. Injection attempts are flagged and routed to a human.
 
 ## 6. Trade-offs and next steps

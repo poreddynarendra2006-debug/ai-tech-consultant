@@ -1,6 +1,6 @@
 # AI Tech Consultant: Knowledge Brain, Inbox Agent, Meeting to Scope
 
-Three connected services for a web agency that builds directory sites on **Brilliant Directories**. Claude is used in all three.
+Three connected services for a web agency that builds directory sites on **Brilliant Directories**. Claude is the default model in all three. Gemini can be switched in with one setting (see below).
 
 | Folder | What it does | Port |
 |---|---|---|
@@ -15,14 +15,14 @@ All three are Python 3.12+ with FastAPI, and each has a small web screen at `/` 
 
 ```bash
 python run.py setup              # creates .venv, installs everything, creates .env from .env.example
-# put ANTHROPIC_API_KEY=... in .env (never commit it)
+# put ANTHROPIC_API_KEY=... in .env (or GEMINI_API_KEY=... plus LLM_PROVIDER=gemini); never commit it
 python run.py ingest             # crawls the help center (polite and resumable; later runs fetch only changed pages)
 python run.py                    # starts all three services + the Consultant Console -> open http://localhost:8000
-python run.py test               # 31 tests
+python run.py test               # 43 tests
 python run.py eval               # all evals -> */evaluation/results/*.csv
 ```
 
-Without an API key everything still runs in **offline mode**: extractive answers, keyword classification, rule-based scoping. That mode exists so the system can be tested, and it is the baseline in EVALS.md. With a key (`LLM_MODE=auto`, the default), Claude does the work. Screenshot understanding needs the key: run `python -m kb.cli backfill-images` once it is set.
+Without an API key everything still runs in **offline mode**: extractive answers, keyword classification, rule-based scoping. That mode exists so the system can be tested, and it is the baseline in EVALS.md. With a key (`LLM_MODE=auto`, the default), the model does the work: Claude by default, or Gemini with `LLM_PROVIDER=gemini` (same prompts, same schemas, same checks). Any model name starting with `gemini` is sent to Gemini, so the evals can compare both. Screenshot understanding needs a key: run `python -m kb.cli backfill-images` once it is set.
 
 ## Documents
 

@@ -2,6 +2,7 @@
 
   python -m evaluation.run_eval                      # retrieval: vector vs keyword vs hybrid (free, no API key)
   python -m evaluation.run_eval --answers --models claude-haiku-5-5,claude-sonnet-5-5,claude-opus-5-5
+  python -m evaluation.run_eval --answers --models gemini-3.1-flash-lite,gemini-3.8-flash   # needs GEMINI_API_KEY
 
 Writes evaluation/results/<time>_kb.csv (one row per case and configuration) and prints a summary table.
 Failed cases are kept, never removed.
@@ -18,8 +19,10 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from kb import config as kbconfig
+from kb import gemini
 from kb.answer import OFFLINE_MODEL, answer_question
-from kb.config import settings, use_claude
+from kb.config import settings, use_llm
 from kb.db import init_db
 from kb.retrieval.search import search, warmup
 from kb.schemas import QueryRequest
@@ -121,7 +124,7 @@ def summarise(rows: list[dict]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--answers", action="store_true", help="also evaluate full answers (calls Claude if a key is set)")
+    parser.add_argument("--answers", action="store_true", help="also evaluate full answers (calls the model if a key is set)")
     parser.add_argument("--models", default="", help="comma-separated answer models")
     args = parser.parse_args()
     init_db()
@@ -129,7 +132,13 @@ def main() -> None:
     cases = load_cases()
     rows = eval_retrieval(cases)
     if args.answers:
-        models = [m for m in args.models.split(",") if m] or [settings.answer_model if use_claude() else OFFLINE_MODEL]
+        models = [m for m in args.models.split(",") if m] or [settings.answer_model if use_llm() else OFFLINE_MODEL]
+        named = [m for m in models if m not in (OFFLINE_MODEL, "default")]
+        no_key = [m for m in named if not kbconfig.has_key("gemini" if gemini.is_gemini(m) else "claude")]
+        if no_key:
+            raise SystemExit(f"No API key for {', '.join(no_key)}: set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env.")
+        if named:
+            kbconfig.LLM_MODE = "on"  # an explicitly named model is always called, whatever LLM_PROVIDER says
         rows += asyncio.run(eval_answers(cases, models))
     out_dir = HERE / "results"
     out_dir.mkdir(exist_ok=True)

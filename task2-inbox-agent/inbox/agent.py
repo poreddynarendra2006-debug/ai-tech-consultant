@@ -47,7 +47,7 @@ def email_block(sender: str, subject: str, body: str) -> str:
 # ---------- 1. classify ----------
 
 async def classify(sender: str, subject: str, body: str, usage: Usage, model: str | None = None) -> Classification:
-    if not config.use_claude():
+    if not config.use_llm():
         return classify_offline(subject, body)
     return await structured(model or config.CLASSIFY_MODEL, prompt("classify_v1"),
                             email_block(sender, subject, body), Classification, usage, max_tokens=1500)
@@ -89,7 +89,7 @@ def classify_offline(subject: str, body: str) -> Classification:
 
 async def write_draft(sender: str, subject: str, body: str, cls: Classification, kb: KBAnswer | None,
                       kb_error: str | None, style_rules: str, usage: Usage, model: str | None = None) -> DraftReply:
-    if not config.use_claude():
+    if not config.use_llm():
         return draft_offline(sender, cls, kb, kb_error)
     system = prompt("draft_v1").format(company=config.COMPANY_NAME)
     if style_rules:

@@ -30,7 +30,7 @@ def api(monkeypatch):
     return TestClient(app)
 
 
-def fake_claude(status="answered", cited=(1,)):
+def fake_model(status="answered", cited=(1,)):
     async def _ask(req, hits, model, usage):
         usage.input_tokens, usage.output_tokens = 1000, 100
         return LLMAnswer(status=status, answer="Go to Finance > Invoices and click Refund [1].", cited_sources=list(cited))
@@ -47,7 +47,7 @@ def test_search_finds_article_and_forgets_removed_one():
 
 def test_query_answers_with_citations(api, monkeypatch):
     add_article(1, "How refunds work", REFUND_TEXT)
-    monkeypatch.setattr(kb.answer, "_ask_claude", fake_claude())
+    monkeypatch.setattr(kb.answer, "_ask_model", fake_model())
     r = api.post("/query", json={"question": "How do I refund a member invoice?"})
     assert r.status_code == 200
     body = r.json()
@@ -58,14 +58,14 @@ def test_query_answers_with_citations(api, monkeypatch):
 
 def test_uncited_answer_is_downgraded_and_escalated(api, monkeypatch):
     add_article(1, "How refunds work", REFUND_TEXT)
-    monkeypatch.setattr(kb.answer, "_ask_claude", fake_claude(cited=()))
+    monkeypatch.setattr(kb.answer, "_ask_model", fake_model(cited=()))
     body = api.post("/query", json={"question": "How do I refund a member invoice?"}).json()
     assert body["status"] == "partial" and body["escalation_id"] is not None
 
 
 def test_unknown_question_escalates_and_expert_answer_becomes_knowledge(api, monkeypatch):
     add_article(1, "How refunds work", REFUND_TEXT)
-    monkeypatch.setattr(kb.answer, "_ask_claude", fake_claude())
+    monkeypatch.setattr(kb.answer, "_ask_model", fake_model())
     question = "Does the zebra migration plugin support penguins?"
     body = api.post("/query", json={"question": question}).json()
     assert body["status"] == "insufficient_evidence" and body["usage"]["model"] is None  # no model call spent
@@ -85,7 +85,7 @@ def test_model_outage_returns_503_not_a_guess(api, monkeypatch):
 
     async def down(*a, **k):
         raise KnowledgeServiceError("answer model unavailable")
-    monkeypatch.setattr(kb.answer, "_ask_claude", down)
+    monkeypatch.setattr(kb.answer, "_ask_model", down)
     r = api.post("/query", json={"question": "How do I refund a member invoice?"})
     assert r.status_code == 503
 

@@ -2,8 +2,10 @@
 
   LLM_MODE=offline python -m evaluation.run_eval                       # rule-based baseline
   python -m evaluation.run_eval --models default,claude-haiku-5-5,claude-opus-5-5
+  python -m evaluation.run_eval --models gemini-3.1-flash-lite,gemini-3.8-flash      # needs GEMINI_API_KEY
 
-"default" = the configured mix (Opus analyst/writer, Haiku feasibility). A single model name uses it for every agent.
+"default" = the configured mix (Claude: Opus analyst/writer, Haiku feasibility; with LLM_PROVIDER=gemini the
+strong/fast Gemini models in the same roles). A single model name uses it for every agent.
 Needs the Knowledge Brain on KB_URL for feasibility checks. Uses a throwaway database per configuration.
 """
 
@@ -19,7 +21,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from scoping import config, service
+from scoping import config, gemini, service
 
 HERE = Path(__file__).parent
 FIELDS = ["task", "case_id", "type", "config", "expected", "actual", "quality", "latency_ms", "cost_usd", "passed", "failure_reason"]
@@ -123,9 +125,16 @@ def main() -> None:
     p.add_argument("--models", default="default")
     a = p.parse_args()
     cases = json.loads((HERE / "scope_cases.json").read_text(encoding="utf-8"))
+    models = [m for m in a.models.split(",") if m]
+    named = [m for m in models if m not in ("offline-rules", "default")]
+    no_key = [m for m in named if not config.has_key("gemini" if gemini.is_gemini(m) else "claude")]
+    if no_key:
+        raise SystemExit(f"No API key for {', '.join(no_key)}: set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env.")
+    if named:
+        config.LLM_MODE = "on"  # an explicitly named model is always called, whatever LLM_PROVIDER says
     rows = []
-    for name in [m for m in a.models.split(",") if m]:
-        label = name if config.use_claude() else "offline-rules"
+    for name in models:
+        label = name if config.use_llm() else "offline-rules"
         runs, safety, timings = asyncio.run(run_config(name))
         for c in cases:
             ok, reason = check(c, runs, safety)
