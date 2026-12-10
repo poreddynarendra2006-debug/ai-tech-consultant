@@ -47,7 +47,7 @@ class Settings:
 
     # Retrieval
     top_k: int = int(_env("KB_TOP_K", "6"))
-    min_relevance: float = float(_env("KB_MIN_RELEVANCE", "0.55"))
+    min_relevance: float = float(_env("KB_MIN_RELEVANCE", "0.60"))
     chunk_chars: int = int(_env("KB_CHUNK_CHARS", "1200"))
 
     # API
