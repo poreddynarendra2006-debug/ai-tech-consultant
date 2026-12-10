@@ -55,6 +55,7 @@ async def classify(sender: str, subject: str, body: str, usage: Usage, model: st
 
 _RULES: list[tuple[str, str]] = [
     ("follow_up", r"\b(following up|still waiting|any news|any update|did you get|worked, thank|it's working now|fix you suggested)\b"),
+    ("how_to", r"\bhow (do|can|should) (i|we|members?)\b[^.?]*\b(refund|cancel)\w*\b[^.?]*\b(members?|admin)\b|\bmembers?\b[^.?]*\bcancel\w* (their|its) own\b"),
     ("refund_cancellation", r"\b(refund|cancel|charged twice|duplicate charge)"),
     ("quote_request", r"\b(how much|price|what would you charge|cost|quote|estimate)\b"),
     ("complaint", r"\b(unacceptable|disappointed|rude|legal action|thinking of leaving|another provider|wrong invoice|higher price|manager)\b"),

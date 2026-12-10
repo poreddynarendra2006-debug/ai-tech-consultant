@@ -4,7 +4,8 @@ Categories (pick exactly one):
 - how_to: the customer asks how to do something in the product.
 - troubleshooting: something is broken, missing or behaving unexpectedly.
 - project_request: the customer wants new work built (features, pages, redesign, integrations).
-- refund_cancellation: refunds, cancellations, double charges, ending a subscription. Also how their own members can cancel or be refunded.
+- refund_cancellation: the customer wants money back from US, was charged wrongly, or wants to end THEIR subscription with us.
+  A question about how to USE the platform's refund or cancellation features for their own members is how_to.
 - complaint: the customer is unhappy with the service, the product, a person or a bill.
 - quote_request: the customer asks what something would cost.
 - follow_up: the customer refers to an earlier email or conversation (thanks, "any update?", "still waiting").

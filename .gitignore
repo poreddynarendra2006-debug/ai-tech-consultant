@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .env
-**/data/
+**/data/*.sqlite*
+**/data/*.log
 .pytest_cache/
 node_modules/

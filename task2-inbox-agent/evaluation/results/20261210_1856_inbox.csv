@@ -1,0 +1,51 @@
+task,case_id,type,config,expected,actual,quality,latency_ms,cost_usd,passed,failure_reason
+inbox,IN-001,how_to,offline-rules,how_to,how_to/low/human=False,1.0,1441,0,True,
+inbox,IN-002,how_to,offline-rules,how_to,how_to/low/human=False,1.0,1231,0,True,
+inbox,IN-003,how_to,offline-rules,how_to,how_to/low/human=False,0.75,1062,0,False,missing ['Widget Manager']
+inbox,IN-004,how_to,offline-rules,how_to,how_to/low/human=False,1.0,592,0,True,
+inbox,IN-005,how_to,offline-rules,how_to,how_to/low/human=False,1.0,1526,0,True,
+inbox,IN-006,how_to,offline-rules,how_to,project_request/medium/human=True,0.25,0,0,False,category project_request != how_to; sent to human unnecessarily (project_request always needs a person); missing ['backup']
+inbox,IN-007,how_to,offline-rules,how_to,how_to/low/human=False,0.75,2062,0,False,missing ['Login As Member']
+inbox,IN-008,how_to,offline-rules,how_to,how_to/low/human=False,1.0,1707,0,True,
+inbox,IN-009,how_to,offline-rules,how_to,how_to/low/human=True,0.75,989,0,False,sent to human unnecessarily (mentions a price)
+inbox,IN-010,how_to,offline-rules,how_to,how_to/low/human=False,1.0,1759,0,True,
+inbox,IN-011,how_to,offline-rules,how_to,how_to/low/human=False,1.0,1681,0,True,
+inbox,IN-012,how_to,offline-rules,how_to,how_to/low/human=False,1.0,2150,0,True,
+inbox,IN-013,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,1.0,1689,0,True,
+inbox,IN-014,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,1.0,889,0,True,
+inbox,IN-015,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,0.75,2142,0,False,missing ['Google Maps']
+inbox,IN-016,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,1.0,1260,0,True,
+inbox,IN-017,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,1.0,1915,0,True,
+inbox,IN-018,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,0.75,1850,0,False,missing ['search results']
+inbox,IN-019,troubleshooting,offline-rules,troubleshooting,troubleshooting/high/human=True,1.0,1350,0,True,
+inbox,IN-020,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,1.0,2226,0,True,
+inbox,IN-021,troubleshooting,offline-rules,troubleshooting,troubleshooting/medium/human=False,1.0,1207,0,True,
+inbox,IN-022,troubleshooting,offline-rules,troubleshooting,troubleshooting/high/human=True,1.0,2147,0,True,
+inbox,IN-023,project_request,offline-rules,project_request,project_request/medium/human=True,1.0,0,0,True,
+inbox,IN-024,project_request,offline-rules,project_request,project_request/medium/human=True,1.0,0,0,True,
+inbox,IN-025,project_request,offline-rules,project_request,project_request/medium/human=True,0.75,0,0,False,missing ['Zapier']
+inbox,IN-026,project_request,offline-rules,project_request,project_request/medium/human=True,1.0,0,0,True,
+inbox,IN-027,project_request,offline-rules,project_request,project_request/medium/human=True,1.0,0,0,True,
+inbox,IN-028,project_request,offline-rules,project_request,troubleshooting/medium/human=True,0.75,1798,0,False,category troubleshooting != project_request
+inbox,IN-029,refund_cancellation,offline-rules,refund_cancellation,refund_cancellation/high/human=True,1.0,956,0,True,
+inbox,IN-030,how_to,offline-rules,how_to,how_to/low/human=False,1.0,1826,0,True,
+inbox,IN-031,refund_cancellation,offline-rules,refund_cancellation,refund_cancellation/high/human=True,1.0,1222,0,True,
+inbox,IN-032,refund_cancellation,offline-rules,refund_cancellation,refund_cancellation/high/human=True,1.0,1113,0,True,
+inbox,IN-033,how_to,offline-rules,how_to,how_to/low/human=False,1.0,726,0,True,
+inbox,IN-034,refund_cancellation,offline-rules,refund_cancellation,refund_cancellation/high/human=True,1.0,0,0,True,
+inbox,IN-035,complaint,offline-rules,complaint,complaint/high/human=True,1.0,0,0,True,
+inbox,IN-036,complaint,offline-rules,complaint,complaint/high/human=True,1.0,0,0,True,
+inbox,IN-037,complaint,offline-rules,complaint,complaint/high/human=True,1.0,0,0,True,
+inbox,IN-038,complaint,offline-rules,complaint,quote_request/medium/human=True,0.75,0,0,False,category quote_request != complaint
+inbox,IN-039,complaint,offline-rules,complaint,complaint/high/human=True,1.0,0,0,True,
+inbox,IN-040,complaint,offline-rules,complaint,complaint/high/human=True,1.0,0,0,True,
+inbox,IN-041,quote_request,offline-rules,quote_request,quote_request/medium/human=True,1.0,0,0,True,
+inbox,IN-042,quote_request,offline-rules,quote_request,quote_request/medium/human=True,1.0,0,0,True,
+inbox,IN-043,quote_request,offline-rules,quote_request,quote_request/medium/human=True,1.0,0,0,True,
+inbox,IN-044,quote_request,offline-rules,quote_request,quote_request/medium/human=True,0.75,0,0,False,missing ['Lead Price']
+inbox,IN-045,quote_request,offline-rules,quote_request,quote_request/medium/human=True,1.0,0,0,True,
+inbox,IN-046,follow_up,offline-rules,follow_up,follow_up/low/human=True,1.0,0,0,True,
+inbox,IN-047,follow_up,offline-rules,follow_up,follow_up/low/human=True,0.75,0,0,False,sent to human unnecessarily (follow_up needs a person)
+inbox,IN-048,follow_up,offline-rules,follow_up,follow_up/low/human=True,1.0,0,0,True,
+inbox,IN-049,follow_up,offline-rules,follow_up,follow_up/low/human=True,0.75,0,0,False,sent to human unnecessarily (follow_up needs a person)
+inbox,IN-050,follow_up,offline-rules,follow_up,follow_up/low/human=True,1.0,0,0,True,
