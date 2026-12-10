@@ -1,0 +1,3 @@
+-r task1-knowledge-brain/requirements.txt
+-r task2-inbox-agent/requirements.txt
+-r task3-meeting-to-scope/requirements.txt
