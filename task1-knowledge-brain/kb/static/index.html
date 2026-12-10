@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Brain</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6eb; --accent:#2f6fde;
+          --ok:#1f8a4c; --warn:#b26b00; --bad:#c0362c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:24px; align-items:center; }
+  header h1 { font-size:17px; margin:0; }
+  nav button { background:none; border:none; padding:6px 10px; font:inherit; color:var(--muted); cursor:pointer; border-radius:6px; }
+  nav button.active { color:var(--ink); background:var(--bg); font-weight:600; }
+  main { max-width:900px; margin:24px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  form.ask { display:flex; gap:8px; }
+  input, textarea { font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; width:100%; }
+  button.primary { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 16px; font:inherit; cursor:pointer; white-space:nowrap; }
+  button.primary:disabled { opacity:.5; cursor:wait; }
+  .q { font-weight:600; margin-bottom:6px; }
+  .badge { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:10px; margin-right:8px; }
+  .answered { background:#e5f4ec; color:var(--ok); } .partial { background:#fdf1df; color:var(--warn); }
+  .insufficient_evidence, .error { background:#fbe7e5; color:var(--bad); }
+  .answer { white-space:pre-wrap; margin:8px 0; }
+  .meta { color:var(--muted); font-size:13px; }
+  .sources a { color:var(--accent); text-decoration:none; } .sources li { margin:2px 0; }
+  .shots { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+  .shots figure { margin:0; width:200px; font-size:12px; color:var(--muted); }
+  .shots img { width:200px; border:1px solid var(--line); border-radius:6px; }
+  table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Knowledge Brain</h1>
+  <nav>
+    <button data-tab="chat" class="active">Ask</button>
+    <button data-tab="tasks">Expert tasks</button>
+    <button data-tab="status">Knowledge status</button>
+  </nav>
+</header>
+<main>
+  <section id="chat">
+    <div class="card">
+      <form class="ask" id="ask">
+        <input id="question" placeholder="Ask about the product, e.g. How do I add Google Analytics to my site?" autocomplete="off" required>
+        <button class="primary" id="askBtn">Ask</button>
+      </form>
+    </div>
+    <div id="answers"></div>
+  </section>
+
+  <section id="tasks" class="hidden">
+    <div class="card"><p class="meta">Questions the assistant could not answer. Your answer is saved and used for future questions.</p>
+      <div id="taskList">Loading…</div></div>
+  </section>
+
+  <section id="status" class="hidden"><div class="card"><div id="statusBox">Loading…</div></div></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LABEL = {answered:"Answered", partial:"Partly answered", insufficient_evidence:"Not in knowledge base", error:"Service unavailable"};
+
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("active", x === b));
+  ["chat","tasks","status"].forEach((t) => $("#"+t).classList.toggle("hidden", t !== b.dataset.tab));
+  if (b.dataset.tab === "tasks") loadTasks();
+  if (b.dataset.tab === "status") loadStatus();
+});
+
+$("#ask").onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $("#question").value.trim(); if (!q) return;
+  $("#askBtn").disabled = true;
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<div class="q">${esc(q)}</div><div class="meta">Searching the help center…</div>`;
+  $("#answers").prepend(card);
+  try {
+    const r = await fetch("/query", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({question:q})});
+    if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+    const d = await r.json();
+    const sources = d.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank">${esc(s.title)}</a>${s.heading ? " › " + esc(s.heading) : ""} <span class="meta">(relevance ${s.relevance.toFixed(2)})</span></li>`).join("");
+    const shots = d.images.map((i) => `<figure><a href="${esc(i.url)}" target="_blank"><img src="${esc(i.url)}" loading="lazy"></a><figcaption>${esc(i.description.slice(0,140))}…</figcaption></figure>`).join("");
+    card.innerHTML = `<div class="q">${esc(q)}</div>
+      <span class="badge ${d.status}">${LABEL[d.status]}</span>${d.escalation_id ? `<span class="meta">Sent to an expert (task #${d.escalation_id})</span>` : ""}
+      <div class="answer">${esc(d.answer)}</div>
+      ${sources ? `<div class="sources"><b>Sources</b><ol>${sources}</ol></div>` : ""}
+      ${shots ? `<b>Screenshots</b><div class="shots">${shots}</div>` : ""}
+      <div class="meta">${d.latency_ms} ms · ${d.usage.model || "no model call"} · $${d.usage.cost_usd.toFixed(4)}</div>`;
+  } catch (err) {
+    card.innerHTML = `<div class="q">${esc(q)}</div><span class="badge error">${LABEL.error}</span><div class="answer">The knowledge service could not answer right now (${esc(err.message)}). No answer was guessed.</div>`;
+  } finally { $("#askBtn").disabled = false; $("#question").value = ""; }
+};
+
+async function loadTasks() {
+  const tasks = await (await fetch("/escalations")).json();
+  if (!tasks.length) { $("#taskList").innerHTML = "<p>No tasks yet.</p>"; return; }
+  $("#taskList").innerHTML = tasks.map((t) => `<div class="card">
+    <div class="q">#${t.id} ${esc(t.question)}</div>
+    <div class="meta">${esc(t.reason)} · ${esc(t.created_at)}</div>
+    ${t.status === "resolved" ? `<p><span class="badge answered">Resolved</span>${esc(t.answer)} <span class="meta">— ${esc(t.expert)}</span></p>` :
+    `<form data-id="${t.id}" class="resolve"><textarea rows="3" placeholder="Expert answer" required></textarea>
+      <div style="display:flex;gap:8px;margin-top:6px"><input placeholder="Your name" required><button class="primary">Save answer</button></div></form>`}
+  </div>`).join("");
+  document.querySelectorAll("form.resolve").forEach((f) => f.onsubmit = async (e) => {
+    e.preventDefault();
+    await fetch(`/escalations/${f.dataset.id}/resolve`, {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({answer: f.querySelector("textarea").value, expert: f.querySelector("input").value})});
+    loadTasks();
+  });
+}
+
+async function loadStatus() {
+  const s = await (await fetch("/ingestion/status")).json();
+  const run = s.last_run || {};
+  $("#statusBox").innerHTML = `<table>
+    <tr><th>Active articles</th><td>${s.articles.active ?? 0}</td></tr>
+    <tr><th>Removed articles</th><td>${s.articles.removed ?? 0}</td></tr>
+    <tr><th>Screenshots described</th><td>${s.images.described ?? 0} of ${s.images.total ?? 0}</td></tr>
+    <tr><th>Searchable chunks</th><td>${s.chunks}</td></tr>
+    <tr><th>Last sync</th><td>${esc(run.kind)} · ${esc(run.status)} · ${esc(run.finished_at || run.started_at)}<br>
+      added ${run.added}, updated ${run.updated}, unchanged ${run.unchanged}, removed ${run.removed}, failed ${run.failed}</td></tr>
+  </table>`;
+}
+</script>
+</body>
+</html>
