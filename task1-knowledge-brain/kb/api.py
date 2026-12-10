@@ -16,6 +16,7 @@ from kb.cli import status as kb_status
 from kb.config import ROOT, settings
 from kb.db import connect, init_db
 from kb.ingestion.pipeline import run_ingestion
+from kb.retrieval.search import warmup
 from kb.schemas import (Escalation, EscalationCreate, EscalationResolve, IngestionRunRequest, QueryRequest,
                         QueryResponse)
 
@@ -40,6 +41,7 @@ async def _daily_sync_loop() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    await asyncio.to_thread(warmup)
     scheduler = asyncio.create_task(_daily_sync_loop()) if settings.daily_sync_enabled else None
     yield
     if scheduler:

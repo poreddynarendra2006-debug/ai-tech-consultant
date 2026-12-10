@@ -13,7 +13,7 @@ import asyncio
 import json
 import logging
 
-from kb.config import settings
+from kb.config import settings, use_claude
 from kb.db import connect, init_db, now
 from kb.ingestion.fetcher import PageGone, PoliteFetcher
 from kb.ingestion.parser import ParsedArticle, parse_article
@@ -73,7 +73,7 @@ def pending_items() -> list[SitemapEntry]:
 class Ingestor:
     def __init__(self, fetcher: PoliteFetcher, use_vision: bool) -> None:
         self.fetcher = fetcher
-        self.use_vision = use_vision
+        self.use_vision = use_vision and use_claude()  # no key: skip screenshots, backfill later
         self.vision_sem = asyncio.Semaphore(settings.vision_concurrency)
         self.embed_lock = asyncio.Lock()
         self.vision_usage = Usage(model=settings.vision_model)

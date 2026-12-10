@@ -132,3 +132,9 @@ def search(question: str, top_k: int = 6, mode: Mode = "hybrid") -> list[Hit]:
         if len(hits) >= top_k:
             break
     return hits
+
+
+def warmup() -> None:
+    """Load the embedding model and vectors at startup so the first user doesn't wait ~40 s."""
+    _index.get()
+    embedder.embed_query("warmup")

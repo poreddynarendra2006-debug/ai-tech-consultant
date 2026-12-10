@@ -58,6 +58,18 @@ class Settings:
 
 settings = Settings()
 
+# "auto": use Claude when ANTHROPIC_API_KEY is set, otherwise run offline (extractive answers, no vision).
+# "offline": never call Claude (tests, demos without a key). "claude": always call Claude.
+LLM_MODE = _env("LLM_MODE", "auto").lower()
+
+
+def use_claude() -> bool:
+    if LLM_MODE == "offline":
+        return False
+    if LLM_MODE == "claude":
+        return True
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
     price_in, price_out = MODEL_PRICES.get(model, (0.0, 0.0))

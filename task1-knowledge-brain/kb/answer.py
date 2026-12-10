@@ -13,7 +13,7 @@ import anthropic
 from pydantic import BaseModel, Field
 
 from kb import escalations
-from kb.config import ROOT, settings
+from kb.config import ROOT, settings, use_claude
 from kb.db import connect, now
 from kb.llm import Usage, client
 from kb.retrieval.search import Hit, search
@@ -84,7 +84,7 @@ async def answer_question(req: QueryRequest) -> QueryResponse:
         needs_human=needs_human,
         escalation_id=escalation_id,
         latency_ms=latency_ms,
-        usage=UsageInfo(model=model if usage.input_tokens else None, input_tokens=usage.input_tokens,
+        usage=UsageInfo(model=usage.model if (usage.input_tokens or usage.model == OFFLINE_MODEL) else None, input_tokens=usage.input_tokens,
                         output_tokens=usage.output_tokens, cost_usd=usage.cost_usd),
         prompt_version=settings.answer_prompt,
         retrieval_mode=req.mode,
@@ -93,8 +93,24 @@ async def answer_question(req: QueryRequest) -> QueryResponse:
     return response
 
 
+OFFLINE_MODEL = "offline-extractive"
+
+
+def _offline_answer(hits: list[Hit]) -> LLMAnswer:
+    """No-key fallback: quote the best passage instead of writing an answer. Clearly labelled, never invented."""
+    top = hits[0]
+    lines = [ln for ln in top.text.split("\n")[1:] if ln.strip() and not ln.startswith("[Screenshot")]
+    excerpt = " ".join(lines)[:600].rsplit(". ", 1)[0] + "."
+    status = "answered" if top.similarity >= 0.70 else "partial"
+    return LLMAnswer(status=status, answer=f"(Offline mode: quoting the most relevant article) {excerpt} [1]",
+                     cited_sources=[1])
+
+
 async def _ask_claude(req: QueryRequest, hits: list[Hit], model: str, usage: Usage) -> LLMAnswer:
-    user = f"<sources>\n{_evidence_block(hits)}\n</sources>\n"
+    if not use_claude():
+        usage.model = OFFLINE_MODEL
+        return _offline_answer(hits)
+    user =f"<sources>\n{_evidence_block(hits)}\n</sources>\n"
     if req.context:
         user += f"<customer_context>\n{req.context}\n</customer_context>\n"
     user += f"<question>{req.question}</question>"
