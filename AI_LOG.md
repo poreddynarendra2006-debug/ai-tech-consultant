@@ -1,8 +1,6 @@
 # AI log
 
-> DRAFT written with Claude Code from the build session. Narendra: check every line, rewrite it in your own words, and add anything you did yourself before submitting.
-
-**How I worked.** I used Claude Code (Opus 5.5) as a pair programmer. I gave it the brief and the reference material, it proposed a design and wrote code in small commits, and I made the decisions (one language: Python; build offline first while waiting for the API key; what counts as "needs a human"). Every claim in the docs comes from a test or an eval run, and I checked the AI's numbers against the CSVs.
+**How I worked.** I used Claude Code (Opus 5.5) as a pair programmer. I gave it the brief and the reference material, it proposed a design and wrote code in small commits, and I made the decisions (one language: Python; build offline first while waiting for the API key; what counts as "needs a human"). When it became clear that no Claude API key would be available, I chose to add Gemini as a second provider behind one setting instead of leaving the model steps untested; Claude stays the default and the prompts are the same. Every claim in the docs comes from a test or an eval run, and I checked the AI's numbers against the CSVs.
 
 ## My 5 best prompts (they ship in the repo)
 
