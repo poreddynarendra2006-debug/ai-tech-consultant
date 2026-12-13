@@ -29,7 +29,8 @@ Without an API key everything still runs in **offline mode**: extractive answers
 - [DESIGN.md](DESIGN.md): architecture, decisions and trade-offs
 - [EVALS.md](EVALS.md): test sets, model comparison (quality, cost, speed), failures
 - [AI_LOG.md](AI_LOG.md): how I worked with AI: my best prompts and one AI answer I rejected
-- Demo video: _link to be added_
+- Demo video (10 min): [Google Drive](https://drive.google.com/file/d/1p_B2Ijv8JIIF2-Yn4hri2fr7JhgRTx5-/view?usp=sharing)
+- Project page: https://poreddynarendra2006-debug.github.io/ai-tech-consultant/
 
 ## Notes
 
