@@ -20,6 +20,7 @@ T = TypeVar("T", bound=BaseModel)
 # Claude's effort levels map onto Gemini's thinking levels.
 THINKING = {"low": "LOW", "medium": "MEDIUM", "high": "HIGH"}
 RATE_LIMIT_RETRIES = 5  # free-tier keys hit 429 quickly; wait and retry instead of failing the request
+SERVER_RETRIES = 3  # 500/503 "overloaded" errors are usually gone a few seconds later
 
 
 class GeminiError(Exception):
@@ -77,7 +78,13 @@ async def generate(model: str, system: str, user: str, schema: type[T], *, max_t
                 thinking = None  # this model has no thinking levels: retry once without
                 continue
             raise GeminiError(f"ClientError {e.code}") from e
-        except (errors.ServerError, errors.APIError) as e:
+        except errors.ServerError as e:
+            if attempt < SERVER_RETRIES:
+                attempt += 1
+                await asyncio.sleep(3 * attempt)
+                continue
+            raise GeminiError(type(e).__name__) from e
+        except errors.APIError as e:
             raise GeminiError(type(e).__name__) from e
         except Exception as e:  # network errors surface as httpx/aiohttp exceptions
             raise GeminiError(type(e).__name__) from e

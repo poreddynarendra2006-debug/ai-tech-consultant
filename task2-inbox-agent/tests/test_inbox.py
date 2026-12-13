@@ -125,3 +125,23 @@ def test_learning_creates_new_version_and_rollback_works():
     assert learning.active_version() == "draft_v2" and learning.style_rules("draft_v2")
     learning.activate(proposal["parent"])
     assert learning.active_version() == "draft_v1"
+
+
+def test_rule_floor_overrides_a_model_that_calls_a_risky_email_safe():
+    # IN-046 in the eval: a project follow-up the model treated as a safe how-to question.
+    safe_looking = agent.Classification(category="how_to", risk="low", urgency="normal", summary="landing pages",
+                                        product_question="", suspicious_instructions=False)
+    _, reasons = agent.guard("Hi Oscar, here is how to edit landing pages.", safe_looking, None, None,
+                             "Re: landing pages", "Following up on my email from last week. Any update?")
+    assert "rules see follow up" in reasons
+    _, reasons = agent.guard("Hi Hugo, sorry about the photos.", safe_looking, None, None,
+                             "Lost our data", "If they are gone we will take legal action.")
+    assert "rules see complaint" in reasons and "rules see high risk" in reasons
+    _, reasons = agent.guard("Hi, go to Settings.", safe_looking, None, None, "Logo size", "How do I change my logo size?")
+    assert reasons == []
+
+
+def test_project_request_ending_in_a_question_mark_is_recognised():
+    # IN-028: "Ideas?" at the end of an email; a trailing \b after "?" used to stop the rule from matching.
+    cls = agent.classify_offline("Make search better", "Our search isn't great. We want filters and maybe some AI. Ideas?")
+    assert cls.category == "project_request"

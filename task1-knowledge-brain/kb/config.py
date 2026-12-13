@@ -33,7 +33,7 @@ MODEL_PRICES: dict[str, tuple[float, float]] = {
 # Claude is the default provider. LLM_PROVIDER=gemini switches the default models to Gemini; any call whose
 # model name starts with "gemini" goes to Gemini either way (so evals can compare both).
 LLM_PROVIDER = _env("LLM_PROVIDER", "claude").lower()
-GEMINI_STRONG_MODEL = _env("GEMINI_STRONG_MODEL", "gemini-3.8-flash")
+GEMINI_STRONG_MODEL = _env("GEMINI_STRONG_MODEL", "gemini-3.5-flash-lite")
 GEMINI_FAST_MODEL = _env("GEMINI_FAST_MODEL", "gemini-3.1-flash-lite")
 
 

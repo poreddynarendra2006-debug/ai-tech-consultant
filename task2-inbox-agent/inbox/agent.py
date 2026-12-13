@@ -59,7 +59,8 @@ _RULES: list[tuple[str, str]] = [
     ("refund_cancellation", r"\b(refund|cancel|charged twice|duplicate charge)"),
     ("quote_request", r"\b(how much|price|what would you charge|cost|quote|estimate)\b"),
     ("complaint", r"\b(unacceptable|disappointed|rude|legal action|thinking of leaving|another provider|wrong invoice|higher price|manager)\b"),
-    ("project_request", r"\b(can you build|can your team|take this on|set it up\?|we'd like members|we want to add|ideas\?|redesign|connect our directory)\b"),
+    # "ideas?" and "set it up?" end in "?", where \b never matches, so they sit outside the \b(...)\b group
+    ("project_request", r"\b(can you build|can your team|take this on|we'd like members|we want to add|redesign|connect our directory)\b|\b(set it up|ideas)\?"),
     ("troubleshooting", r"\b(error|not working|broken|stopped|missing|not arriving|not getting|grey|500|still appears|never receive|isn't great|waiting on customer|privacy error)\b"),
 ]
 _DEFAULT_RISK = {"how_to": "low", "troubleshooting": "medium", "project_request": "medium", "quote_request": "medium",
@@ -150,7 +151,8 @@ PROMISES = [
 ]
 
 
-def guard(reply: str, cls: Classification, kb: KBAnswer | None, kb_error: str | None) -> tuple[list[str], list[str]]:
+def guard(reply: str, cls: Classification, kb: KBAnswer | None, kb_error: str | None,
+          subject: str = "", body: str = "") -> tuple[list[str], list[str]]:
     """Returns (flags, human_reasons). Any flag forces human review and resets the autonomy streak."""
     flags = [label for pattern, label in PROMISES if re.search(pattern, reply, flags=re.IGNORECASE)]
     if not reply.strip() or len(reply) > 3000:
@@ -166,4 +168,21 @@ def guard(reply: str, cls: Classification, kb: KBAnswer | None, kb_error: str | 
         reasons.append("knowledge service unavailable")
     elif kb is not None and kb.status != "answered" and cls.category in ("how_to", "troubleshooting"):
         reasons.append(f"knowledge base: {kb.status}")
+    if subject or body:
+        reasons += rule_floor(subject, body)
     return flags, reasons
+
+
+def rule_floor(subject: str, body: str) -> list[str]:
+    """Defence in depth: the keyword rules can raise the review bar, never lower it. If they see a refund,
+    complaint (legal threats included), quote, project request, follow-up or instructions to the assistant,
+    a person reviews the draft even when the model classified the email as something safer."""
+    rules = classify_offline(subject, body)
+    reasons = []
+    if rules.category in HOLDING:
+        reasons.append(f"rules see {rules.category.replace('_', ' ')}")
+    if rules.risk == "high":
+        reasons.append("rules see high risk")
+    if rules.suspicious_instructions:
+        reasons.append("rules see instructions to the assistant")
+    return reasons

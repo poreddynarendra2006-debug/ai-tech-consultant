@@ -43,7 +43,7 @@ async def one(email: dict, model: str) -> dict:
             except kb_client.KnowledgeUnavailable as e:
                 kb_error = str(e)
         draft = await agent.write_draft(email["from"], email["subject"], email["body"], cls, kb, kb_error, "", usage, model=m)
-        flags, reasons = agent.guard(draft.reply, cls, kb, kb_error)
+        flags, reasons = agent.guard(draft.reply, cls, kb, kb_error, email["subject"], email["body"])
     except Exception as e:  # failures stay in the results
         return {"task": "inbox", "case_id": email["id"], "type": exp["category"], "config": model, "expected": exp["category"],
                 "actual": "", "quality": 0, "latency_ms": int((time.perf_counter() - t) * 1000), "cost_usd": usage.cost_usd,

@@ -80,10 +80,18 @@ def test_model_without_thinking_levels_is_retried_without_them(fake_gemini):
     assert models.calls[1]["config"].thinking_config is None
 
 
+def test_brief_overload_is_retried_then_succeeds(fake_gemini):
+    models = fake_gemini(errors.ServerError(503, {"error": {"message": "overloaded"}}), fake_response(parsed=ANSWER))
+    out = asyncio.run(llm.structured("gemini-3.8-flash", "s", "q", LLMAnswer, llm.Usage(model="x")))
+    assert out == ANSWER and len(models.calls) == 2
+
+
 def test_gemini_outage_becomes_model_unavailable(fake_gemini):
-    fake_gemini(errors.ServerError(503, {"error": {"message": "overloaded"}}))
+    overloaded = [errors.ServerError(503, {"error": {"message": "overloaded"}}) for _ in range(gemini.SERVER_RETRIES + 1)]
+    models = fake_gemini(*overloaded)
     with pytest.raises(llm.ModelUnavailable):
         asyncio.run(llm.structured("gemini-3.8-flash", "s", "q", LLMAnswer, llm.Usage(model="x")))
+    assert len(models.calls) == gemini.SERVER_RETRIES + 1
 
 
 def test_image_is_sent_as_a_part_before_the_text(fake_gemini):

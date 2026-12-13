@@ -64,7 +64,7 @@ async def process_email(email_id: str, *, classify_model: str | None = None, dra
             conn.execute("UPDATE emails SET status='failed' WHERE id=?", (email_id,))
         raise RuntimeError(f"model unavailable: {e}") from e
 
-    flags, reasons = agent.guard(draft.reply, cls, kb, kb_error)
+    flags, reasons = agent.guard(draft.reply, cls, kb, kb_error, email["subject"], email["body"])
     if draft.needs_human and draft.human_reason:
         reasons.append(draft.human_reason)
     needs_human = bool(draft.needs_human or flags or reasons)
