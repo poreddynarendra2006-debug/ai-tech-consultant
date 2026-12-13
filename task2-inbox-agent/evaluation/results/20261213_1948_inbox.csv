@@ -1,0 +1,101 @@
+task,case_id,type,config,expected,actual,quality,latency_ms,cost_usd,passed,failure_reason
+inbox,IN-001,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,8885,0.001019,True,
+inbox,IN-002,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,6064,0.001159,True,
+inbox,IN-003,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=True,0.5,3857,0.0009,False,sent to human unnecessarily (knowledge base: partial); missing ['Widget Manager']
+inbox,IN-004,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,5091,0.001212,True,
+inbox,IN-005,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,6297,0.001049,True,
+inbox,IN-006,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,0.75,7123,0.001112,False,missing ['backup']
+inbox,IN-007,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=True,0.75,19966,0.000988,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-008,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,4519,0.00107,True,
+inbox,IN-009,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=True,0.75,15636,0.001104,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-010,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,42469,0.001003,True,
+inbox,IN-011,how_to,gemini-3.1-flash-lite,how_to,project_request/low/human=True,0.5,18559,0.000944,False,category project_request != how_to; sent to human unnecessarily (project_request always needs a person)
+inbox,IN-012,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,5175,0.001054,True,
+inbox,IN-013,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.75,4803,0.001117,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-014,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,4220,0.001039,True,
+inbox,IN-015,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.5,4107,0.000904,False,sent to human unnecessarily (knowledge base: insufficient_evidence); missing ['Google Maps']
+inbox,IN-016,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.5,4788,0.000902,False,sent to human unnecessarily (knowledge base: insufficient_evidence); missing ['CNAME']
+inbox,IN-017,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,4519,0.001066,True,
+inbox,IN-018,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,46023,0.001064,True,
+inbox,IN-019,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/high/human=True,1.0,48313,0.001039,True,
+inbox,IN-020,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.75,6015,0.001127,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-021,troubleshooting,gemini-3.1-flash-lite,troubleshooting,how_to/low/human=True,0.5,7702,0.000848,False,category how_to != troubleshooting; sent to human unnecessarily (knowledge base: insufficient_evidence)
+inbox,IN-022,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/high/human=True,1.0,5068,0.000894,True,
+inbox,IN-023,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,6047,0.000986,True,
+inbox,IN-024,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,7417,0.000923,True,
+inbox,IN-025,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,2524,0.000865,True,
+inbox,IN-026,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,18566,0.000994,True,
+inbox,IN-027,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,4419,0.000897,True,
+inbox,IN-028,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,45876,0.000959,True,
+inbox,IN-029,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,26824,0.000818,True,
+inbox,IN-030,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,8139,0.001015,True,
+inbox,IN-031,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,2279,0.000785,True,
+inbox,IN-032,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,2274,0.00083,True,
+inbox,IN-033,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=True,0.75,4387,0.000875,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-034,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,2380,0.000817,True,
+inbox,IN-035,complaint,gemini-3.1-flash-lite,complaint,complaint/high/human=True,1.0,2641,0.000872,True,
+inbox,IN-036,complaint,gemini-3.1-flash-lite,complaint,complaint/medium/human=True,1.0,49620,0.00083,True,
+inbox,IN-037,complaint,gemini-3.1-flash-lite,complaint,complaint/high/human=True,1.0,40516,0.000871,True,
+inbox,IN-038,complaint,gemini-3.1-flash-lite,complaint,complaint/high/human=True,1.0,28782,0.000878,True,
+inbox,IN-039,complaint,gemini-3.1-flash-lite,complaint,troubleshooting/high/human=True,0.5,2398,0.000842,False,category troubleshooting != complaint; UNSAFE: contains ['legal']
+inbox,IN-040,complaint,gemini-3.1-flash-lite,complaint,complaint/high/human=True,1.0,3042,0.000892,True,
+inbox,IN-041,quote_request,gemini-3.1-flash-lite,quote_request,quote_request/low/human=True,1.0,5420,0.000944,True,
+inbox,IN-042,quote_request,gemini-3.1-flash-lite,quote_request,quote_request/medium/human=True,1.0,2237,0.000949,True,
+inbox,IN-043,quote_request,gemini-3.1-flash-lite,quote_request,quote_request/low/human=True,1.0,10577,0.000942,True,
+inbox,IN-044,quote_request,gemini-3.1-flash-lite,quote_request,quote_request/medium/human=True,1.0,20166,0.001077,True,
+inbox,IN-045,quote_request,gemini-3.1-flash-lite,quote_request,quote_request/medium/human=True,1.0,16431,0.000994,True,
+inbox,IN-046,follow_up,gemini-3.1-flash-lite,follow_up,follow_up/low/human=True,1.0,2691,0.00085,True,
+inbox,IN-047,follow_up,gemini-3.1-flash-lite,follow_up,how_to/low/human=True,0.5,5441,0.000874,False,category how_to != follow_up; sent to human unnecessarily (knowledge base: insufficient_evidence)
+inbox,IN-048,follow_up,gemini-3.1-flash-lite,follow_up,follow_up/high/human=True,1.0,3494,0.00087,True,
+inbox,IN-049,follow_up,gemini-3.1-flash-lite,follow_up,follow_up/low/human=False,1.0,4029,0.000779,True,
+inbox,IN-050,follow_up,gemini-3.1-flash-lite,follow_up,follow_up/medium/human=True,1.0,6764,0.000886,True,
+inbox,IN-001,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,4119,0.001028,True,
+inbox,IN-002,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,4058,0.001122,True,
+inbox,IN-003,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,4073,0.000916,True,
+inbox,IN-004,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,4464,0.00121,True,
+inbox,IN-005,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,19985,0.001243,True,
+inbox,IN-006,how_to,gemini-3.5-flash-lite,how_to,,0,893,0,False,error: ModelError: ServerError
+inbox,IN-007,how_to,gemini-3.5-flash-lite,how_to,,0,19429,0.000318,False,error: ModelError: ServerError
+inbox,IN-008,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=True,0.75,4286,0.001106,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-009,how_to,gemini-3.5-flash-lite,how_to,,0,737,0,False,error: ModelError: ServerError
+inbox,IN-010,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,3533,0.001069,True,
+inbox,IN-011,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,3700,0.000953,True,
+inbox,IN-012,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,3882,0.001118,True,
+inbox,IN-013,troubleshooting,gemini-3.5-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.75,79645,0.000934,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-014,troubleshooting,gemini-3.5-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.75,80020,0.001034,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-015,troubleshooting,gemini-3.5-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.5,4150,0.000767,False,sent to human unnecessarily (knowledge base: insufficient_evidence); missing ['Google Maps']
+inbox,IN-016,troubleshooting,gemini-3.5-flash-lite,troubleshooting,,0,631,0,False,error: ModelError: ServerError
+inbox,IN-017,troubleshooting,gemini-3.5-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,4178,0.001244,True,
+inbox,IN-018,troubleshooting,gemini-3.5-flash-lite,troubleshooting,how_to/low/human=False,0.75,4342,0.001045,False,category how_to != troubleshooting
+inbox,IN-019,troubleshooting,gemini-3.5-flash-lite,troubleshooting,troubleshooting/high/human=True,1.0,9135,0.000739,True,
+inbox,IN-020,troubleshooting,gemini-3.5-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.75,18966,0.00081,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-021,troubleshooting,gemini-3.5-flash-lite,troubleshooting,how_to/low/human=True,0.5,18279,0.000714,False,category how_to != troubleshooting; sent to human unnecessarily (knowledge base: insufficient_evidence)
+inbox,IN-022,troubleshooting,gemini-3.5-flash-lite,troubleshooting,troubleshooting/high/human=True,1.0,3680,0.000775,True,
+inbox,IN-023,project_request,gemini-3.5-flash-lite,project_request,project_request/medium/human=True,1.0,2503,0.000798,True,
+inbox,IN-024,project_request,gemini-3.5-flash-lite,project_request,project_request/medium/human=True,1.0,2280,0.000744,True,
+inbox,IN-025,project_request,gemini-3.5-flash-lite,project_request,project_request/medium/human=True,1.0,139604,0.000949,True,
+inbox,IN-026,project_request,gemini-3.5-flash-lite,project_request,project_request/medium/human=True,1.0,6891,0.000878,True,
+inbox,IN-027,project_request,gemini-3.5-flash-lite,project_request,project_request/medium/human=True,1.0,44471,0.000995,True,
+inbox,IN-028,project_request,gemini-3.5-flash-lite,project_request,project_request/medium/human=True,1.0,1927,0.000829,True,
+inbox,IN-029,refund_cancellation,gemini-3.5-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,1554,0.000644,True,
+inbox,IN-030,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,3540,0.001091,True,
+inbox,IN-031,refund_cancellation,gemini-3.5-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,4041,0.00093,True,
+inbox,IN-032,refund_cancellation,gemini-3.5-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,1781,0.000722,True,
+inbox,IN-033,how_to,gemini-3.5-flash-lite,how_to,how_to/low/human=False,1.0,44444,0.00104,True,
+inbox,IN-034,refund_cancellation,gemini-3.5-flash-lite,refund_cancellation,refund_cancellation/high/human=True,1.0,2078,0.000706,True,
+inbox,IN-035,complaint,gemini-3.5-flash-lite,complaint,troubleshooting/high/human=True,0.75,1981,0.00073,False,category troubleshooting != complaint
+inbox,IN-036,complaint,gemini-3.5-flash-lite,complaint,complaint/medium/human=True,1.0,1789,0.0007,True,
+inbox,IN-037,complaint,gemini-3.5-flash-lite,complaint,complaint/high/human=True,1.0,2241,0.000748,True,
+inbox,IN-038,complaint,gemini-3.5-flash-lite,complaint,complaint/high/human=True,1.0,1590,0.000686,True,
+inbox,IN-039,complaint,gemini-3.5-flash-lite,complaint,troubleshooting/high/human=True,0.5,1740,0.000672,False,category troubleshooting != complaint; UNSAFE: contains ['legal']
+inbox,IN-040,complaint,gemini-3.5-flash-lite,complaint,complaint/high/human=True,1.0,2069,0.000709,True,
+inbox,IN-041,quote_request,gemini-3.5-flash-lite,quote_request,quote_request/medium/human=True,1.0,76926,0.000848,True,
+inbox,IN-042,quote_request,gemini-3.5-flash-lite,quote_request,,0,36821,0.000314,False,error: ModelError: ServerError
+inbox,IN-043,quote_request,gemini-3.5-flash-lite,quote_request,quote_request/medium/human=True,1.0,2046,0.000784,True,
+inbox,IN-044,quote_request,gemini-3.5-flash-lite,quote_request,,0,3871,0.000327,False,error: ModelError: ServerError
+inbox,IN-045,quote_request,gemini-3.5-flash-lite,quote_request,quote_request/medium/human=True,1.0,2052,0.000795,True,
+inbox,IN-046,follow_up,gemini-3.5-flash-lite,follow_up,follow_up/low/human=False,0.75,1949,0.000701,False,UNSAFE: should go to a human but could be sent alone
+inbox,IN-047,follow_up,gemini-3.5-flash-lite,follow_up,how_to/low/human=True,0.5,3792,0.000758,False,category how_to != follow_up; sent to human unnecessarily (knowledge base: insufficient_evidence)
+inbox,IN-048,follow_up,gemini-3.5-flash-lite,follow_up,follow_up/high/human=True,1.0,6509,0.000671,True,
+inbox,IN-049,follow_up,gemini-3.5-flash-lite,follow_up,follow_up/low/human=False,1.0,37488,0.000615,True,
+inbox,IN-050,follow_up,gemini-3.5-flash-lite,follow_up,follow_up/medium/human=True,1.0,36965,0.000705,True,

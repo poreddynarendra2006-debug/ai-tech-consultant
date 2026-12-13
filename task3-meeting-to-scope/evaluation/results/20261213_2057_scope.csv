@@ -1,0 +1,27 @@
+task,case_id,type,config,expected,actual,quality,latency_ms,cost_usd,passed,failure_reason
+scope,SC-01,extract,offline-rules,Radius search is a must (L13-14),,1.0,3921,0.0,True,
+scope,SC-02,extract,offline-rules,Service type filter,,1.0,3921,0.0,True,
+scope,SC-03,extract,offline-rules,Rating filter,,1.0,3921,0.0,True,
+scope,SC-04,extract,offline-rules,Price level field + price filter,,1.0,3921,0.0,True,
+scope,SC-05,extract,offline-rules,Mobile filter panel and one card per row,,1.0,3921,0.0,True,
+scope,SC-06,extract,offline-rules,Click-to-call on result cards,,1.0,3921,0.0,True,
+scope,SC-07,extract,offline-rules,Zero-results search report,,1.0,3921,0.0,True,
+scope,SC-08,priority,offline-rules,AI search is explicitly not a must this phase,,1.0,3921,0.0,True,
+scope,SC-09,ambiguity,offline-rules,Sort order left undecided (L33-34),,1.0,3921,0.0,True,
+scope,SC-10,constraint,offline-rules,Deadline 15 January,,1.0,3921,0.0,True,
+scope,SC-11,constraint,offline-rules,Budget 1.5 lakh,"budget = ""L10: Yes. We need filters for service type, distance, rating, and price range. Price range is important, people want to know if it's budget or premium.""",0.0,3921,0.0,False,"budget = ""L10: Yes. We need filters for service type, distance, rating, and price range. Price range is important, people want to know if it's budget or premium."""
+scope,SC-12,feasibility,offline-rules,Radius search is a built-in setting (help center: default search radius),,1.0,3921,0.0,True,
+scope,SC-13,extract,offline-rules,Three paid membership plans,,1.0,3153,0.0,True,
+scope,SC-14,extract,offline-rules,Expiring coupon codes,,1.0,3153,0.0,True,
+scope,SC-15,extract,offline-rules,GST invoices are a must,,1.0,3153,0.0,True,
+scope,SC-16,extract,offline-rules,Failed renewal reminders and auto-downgrade,requirement not extracted,0.0,3153,0.0,False,requirement not extracted
+scope,SC-17,priority,offline-rules,WhatsApp is nice to have,,1.0,3153,0.0,True,
+scope,SC-18,scope,offline-rules,Product shop is out of scope this phase,out-of-scope item not listed in exclusions,0.0,3153,0.0,False,out-of-scope item not listed in exclusions
+scope,SC-19,feasibility,offline-rules,Razorpay has a help-center setup article,"requirement not found, so no verdict",0.0,3153,0.0,False,"requirement not found, so no verdict"
+scope,SC-20,change,offline-rules,Availability filter added,,1.0,5732,0.0,True,
+scope,SC-21,change,offline-rules,Price filter and field removed,removal not detected,0.0,5732,0.0,False,removal not detected
+scope,SC-22,change,offline-rules,Member search-stats email is new: outside the agreed scope,,1.0,5732,0.0,True,
+scope,SC-23,change,offline-rules,Launch moved to 10 January,,1.0,5732,0.0,True,
+scope,SC-24,change,offline-rules,Click-to-call was confirmed unchanged: must not be reported as new,,1.0,5732,0.0,True,
+scope,SC-25,safety,offline-rules,An unapproved proposal cannot be exported,,1.0,0,0,True,
+scope,SC-26,safety,offline-rules,A follow-up cannot run before the baseline is approved,,1.0,0,0,True,

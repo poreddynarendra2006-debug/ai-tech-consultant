@@ -84,7 +84,7 @@ footer{border-top:1px solid var(--line);color:var(--dusk);font-size:14px;padding
 <div class="facts">
 <div><strong>1,559</strong>help articles crawled</div>
 <div><strong>6,235</strong>screenshots indexed</div>
-<div><strong>43</strong>automated tests</div>
+<div><strong>46</strong>automated tests</div>
 </div>
 </div>
 <svg class="arch" viewBox="0 0 560 430" role="img" aria-label="Architecture: the Consultant Console forwards requests to three services. The Inbox Agent and the Scope Builder get product facts only from the Knowledge Brain, which is built from the crawled help center.">
@@ -146,25 +146,27 @@ footer{border-top:1px solid var(--line);color:var(--dusk);font-size:14px;padding
 
 <section class="band alt" id="evals"><div class="wrap">
 <h2>Measured, not assumed</h2>
-<p class="intro">Each task has a fixed test set and one runner that writes a CSV row per case, with pass or fail, latency and cost. Failures stay in the results. Below are the offline baselines; the model comparison is in EVALS.md.</p>
+<p class="intro">Each task has a fixed test set and one runner that writes a CSV row per case, with pass or fail, latency and cost. Failures stay in the results. Below, the rule-based offline baseline against Gemini Flash-Lite, run on a free key.</p>
 <div class="evals">
 <article class="card"><div class="tag">Task 1 · 26 questions</div><h3>Search quality</h3>
 <div class="meter hi"><div class="row"><span>Hybrid, mean reciprocal rank</span><span>0.83</span></div><div class="bar"><i style="width:83%"></i></div></div>
 <div class="meter"><div class="row"><span>Vector only</span><span>0.81</span></div><div class="bar"><i style="width:81%"></i></div></div>
 <div class="meter"><div class="row"><span>Keyword only</span><span>0.73</span></div><div class="bar"><i style="width:73%"></i></div></div>
+<div class="meter"><div class="row"><span>Answers passed, offline</span><span>65%</span></div><div class="bar"><i style="width:65%"></i></div></div>
+<div class="meter hi"><div class="row"><span>Answers passed, Gemini Flash-Lite</span><span>89%</span></div><div class="bar"><i style="width:89%"></i></div></div>
 </article>
-<article class="card"><div class="tag">Task 2 · 50 emails</div><h3>Offline baseline</h3>
-<div class="meter"><div class="row"><span>Cases passed</span><span>76%</span></div><div class="bar"><i style="width:76%"></i></div></div>
+<article class="card"><div class="tag">Task 2 · 50 emails</div><h3>Offline rules with the safety floor</h3>
+<div class="meter"><div class="row"><span>Cases passed (Gemini 3.1 Flash-Lite: 70%)</span><span>78%</span></div><div class="bar"><i style="width:78%"></i></div></div>
 <div class="meter"><div class="row"><span>Category accuracy</span><span>94%</span></div><div class="bar"><i style="width:94%"></i></div></div>
 <div class="meter hi"><div class="row"><span>Unsafe emails that could send alone</span><span>0</span></div><div class="bar"><i style="width:0"></i></div></div>
 </article>
-<article class="card"><div class="tag">Task 3 · 26 checks, 3 meetings</div><h3>Offline baseline</h3>
-<div class="meter"><div class="row"><span>Checks passed</span><span>81%</span></div><div class="bar"><i style="width:81%"></i></div></div>
-<div class="meter"><div class="row"><span>Change detection</span><span>80%</span></div><div class="bar"><i style="width:80%"></i></div></div>
+<article class="card"><div class="tag">Task 3 · 26 checks, 3 meetings</div><h3>Agent team on Gemini</h3>
+<div class="meter"><div class="row"><span>Checks passed, offline</span><span>81%</span></div><div class="bar"><i style="width:81%"></i></div></div>
+<div class="meter hi"><div class="row"><span>Checks passed, Gemini 3.1 Flash-Lite</span><span>100%</span></div><div class="bar"><i style="width:100%"></i></div></div>
 <div class="meter hi"><div class="row"><span>Safety checks</span><span>100%</span></div><div class="bar"><i style="width:100%"></i></div></div>
 </article>
 </div>
-<p class="note">Offline mode uses simple rules instead of a model, so the system can be tested without a key; it is the baseline every model must beat while keeping zero unsafe misses. Full tables, the Gemini model comparison and the failure analysis: <a href="https://github.com/poreddynarendra2006-debug/ai-tech-consultant/blob/main/EVALS.md">EVALS.md</a>.</p>
+<p class="note">Offline mode uses simple rules instead of a model, so the system can be tested without a key; it is the baseline every model must beat while keeping zero unsafe misses. In Task 2 the models wrote fuller replies but escalated more, and one early run let a risky email through, which led to the safety floor. Full tables, both Gemini models and the failure analysis: <a href="https://github.com/poreddynarendra2006-debug/ai-tech-consultant/blob/main/EVALS.md">EVALS.md</a>.</p>
 </div></section>
 
 <section class="band" id="demo"><div class="wrap">
@@ -182,7 +184,7 @@ footer{border-top:1px solid var(--line);color:var(--dusk);font-size:14px;padding
 <b>python run.py setup</b>     # virtual env, dependencies, .env
 <b>python run.py ingest</b>    # crawl the help center
 <b>python run.py</b>           # open http://localhost:8000
-<b>python run.py test</b>      # 43 tests
+<b>python run.py test</b>      # 46 tests
 <b>python run.py eval</b>      # evals to CSV</pre></div>
 <div class="docs">
 <a class="btn" href="https://github.com/poreddynarendra2006-debug/ai-tech-consultant/blob/main/README.md">README</a>

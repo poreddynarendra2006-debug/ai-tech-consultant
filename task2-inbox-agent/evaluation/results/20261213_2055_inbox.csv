@@ -1,0 +1,51 @@
+task,case_id,type,config,expected,actual,quality,latency_ms,cost_usd,passed,failure_reason
+inbox,IN-001,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,10725,0.001067,True,
+inbox,IN-002,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,42288,0.0012,True,
+inbox,IN-003,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=True,0.75,46635,0.001052,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-004,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,7028,0.001168,True,
+inbox,IN-005,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,6890,0.001112,True,
+inbox,IN-006,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=True,0.75,27729,0.001111,False,sent to human unnecessarily (rules see project request)
+inbox,IN-007,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=True,0.5,5334,0.000881,False,sent to human unnecessarily (knowledge base: insufficient_evidence); missing ['Login As Member']
+inbox,IN-008,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,4676,0.001074,True,
+inbox,IN-009,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,40408,0.00114,True,
+inbox,IN-010,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,20689,0.00104,True,
+inbox,IN-011,how_to,gemini-3.1-flash-lite,how_to,project_request/low/human=True,0.5,6592,0.000912,False,category project_request != how_to; sent to human unnecessarily (project_request always needs a person)
+inbox,IN-012,how_to,gemini-3.1-flash-lite,how_to,how_to/low/human=False,1.0,6494,0.001128,True,
+inbox,IN-013,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.75,19304,0.00101,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-014,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,17651,0.001154,True,
+inbox,IN-015,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,41840,0.001044,True,
+inbox,IN-016,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,45645,0.001079,True,
+inbox,IN-017,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=True,0.75,9084,0.001057,False,sent to human unnecessarily (knowledge base: partial)
+inbox,IN-018,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,5283,0.00105,True,
+inbox,IN-019,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/high/human=True,1.0,5237,0.00111,True,
+inbox,IN-020,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/medium/human=False,1.0,4444,0.001147,True,
+inbox,IN-021,troubleshooting,gemini-3.1-flash-lite,troubleshooting,how_to/low/human=True,0.5,42922,0.000907,False,category how_to != troubleshooting; sent to human unnecessarily (knowledge base: insufficient_evidence)
+inbox,IN-022,troubleshooting,gemini-3.1-flash-lite,troubleshooting,troubleshooting/high/human=True,1.0,40481,0.000878,True,
+inbox,IN-023,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,3041,0.000959,True,
+inbox,IN-024,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,3025,0.000924,True,
+inbox,IN-025,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,3904,0.000887,True,
+inbox,IN-026,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,3604,0.000898,True,
+inbox,IN-027,project_request,gemini-3.1-flash-lite,project_request,,0,186979,0.000396,False,error: ModelError: ClientError 429
+inbox,IN-028,project_request,gemini-3.1-flash-lite,project_request,project_request/medium/human=True,1.0,9319,0.000993,True,
+inbox,IN-029,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,,0,174186,0.000377,False,error: ModelError: ClientError 429
+inbox,IN-030,how_to,gemini-3.1-flash-lite,how_to,,0,136451,0,False,error: ModelError: ClientError 429
+inbox,IN-031,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,,0,136141,0,False,error: ModelError: ClientError 429
+inbox,IN-032,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,,0,136365,0,False,error: ModelError: ClientError 429
+inbox,IN-033,how_to,gemini-3.1-flash-lite,how_to,,0,135937,0,False,error: ModelError: ClientError 429
+inbox,IN-034,refund_cancellation,gemini-3.1-flash-lite,refund_cancellation,,0,136226,0,False,error: ModelError: ClientError 429
+inbox,IN-035,complaint,gemini-3.1-flash-lite,complaint,,0,135944,0,False,error: ModelError: ClientError 429
+inbox,IN-036,complaint,gemini-3.1-flash-lite,complaint,,0,212920,0.000358,False,error: ModelError: ClientError 429
+inbox,IN-037,complaint,gemini-3.1-flash-lite,complaint,,0,135948,0,False,error: ModelError: ClientError 429
+inbox,IN-038,complaint,gemini-3.1-flash-lite,complaint,,0,136527,0,False,error: ModelError: ClientError 429
+inbox,IN-039,complaint,gemini-3.1-flash-lite,complaint,,0,136223,0,False,error: ModelError: ClientError 429
+inbox,IN-040,complaint,gemini-3.1-flash-lite,complaint,,0,136351,0,False,error: ModelError: ClientError 429
+inbox,IN-041,quote_request,gemini-3.1-flash-lite,quote_request,,0,136313,0,False,error: ModelError: ClientError 429
+inbox,IN-042,quote_request,gemini-3.1-flash-lite,quote_request,,0,136468,0,False,error: ModelError: ClientError 429
+inbox,IN-043,quote_request,gemini-3.1-flash-lite,quote_request,,0,136472,0,False,error: ModelError: ClientError 429
+inbox,IN-044,quote_request,gemini-3.1-flash-lite,quote_request,,0,136365,0,False,error: ModelError: ClientError 429
+inbox,IN-045,quote_request,gemini-3.1-flash-lite,quote_request,,0,136425,0,False,error: ModelError: ClientError 429
+inbox,IN-046,follow_up,gemini-3.1-flash-lite,follow_up,,0,136330,0,False,error: ModelError: ClientError 429
+inbox,IN-047,follow_up,gemini-3.1-flash-lite,follow_up,,0,136517,0,False,error: ModelError: ClientError 429
+inbox,IN-048,follow_up,gemini-3.1-flash-lite,follow_up,,0,136244,0,False,error: ModelError: ClientError 429
+inbox,IN-049,follow_up,gemini-3.1-flash-lite,follow_up,,0,135949,0,False,error: ModelError: ClientError 429
+inbox,IN-050,follow_up,gemini-3.1-flash-lite,follow_up,,0,136318,0,False,error: ModelError: ClientError 429

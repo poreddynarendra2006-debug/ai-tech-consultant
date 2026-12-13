@@ -18,7 +18,7 @@ python run.py setup              # creates .venv, installs everything, creates .
 # put ANTHROPIC_API_KEY=... in .env (or GEMINI_API_KEY=... plus LLM_PROVIDER=gemini); never commit it
 python run.py ingest             # crawls the help center (polite and resumable; later runs fetch only changed pages)
 python run.py                    # starts all three services + the Consultant Console -> open http://localhost:8000
-python run.py test               # 43 tests
+python run.py test               # 46 tests
 python run.py eval               # all evals -> */evaluation/results/*.csv
 ```
 
@@ -34,6 +34,6 @@ Without an API key everything still runs in **offline mode**: extractive answers
 
 ## Notes
 
-- `task3-meeting-to-scope/transcripts/` holds **placeholder** role-play transcripts in the required format. They will be replaced with my own recorded meetings.
+- `task3-meeting-to-scope/transcripts/` holds three role-play client meetings (a first meeting, a second client, and a follow-up with changes) written for this project in the required transcript format. The evals in EVALS.md run on them.
 - `task2-inbox-agent/data/emails.json`: the 50 test emails, written for this project and labelled with expected outcomes.
 - Crawled data and databases (`*/data/*.sqlite`) are not committed. `python run.py ingest` rebuilds them.
